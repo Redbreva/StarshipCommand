@@ -403,7 +403,7 @@ public final class BBCRenderer {
             for e in sim.enemies where !e.isExploding {
                 if e.xScr >= 0x60 && e.xScr < 0x9F && e.yScr >= 0x60 && e.yScr < 0x9F {
                     let rx = 256 + Int(e.xScr - 0x60)
-                    let ry = Int(e.yScr - 0x60)
+                    let ry = Int(e.yScr - 0x60) + 1
                     setPixel(rx, ry, true)
                 }
             }

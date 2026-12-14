@@ -266,7 +266,14 @@ public enum EnemyAI {
         switch routine {
         case 0:
             // Timid ship, retreats upwards as soon as on screen
-            if (e.tempFlags & 0x10) == 0 && e.xScr == 0x7F && e.yScr == 0x7E {
+            if (e.tempFlags & 0x10) == 0 {
+                if e.xScr != 0x7F || e.yScr != 0x7E {
+                    let base = Math6502.angleToCenter(x: e.xScr, y: e.yScr &+ 1)
+                    _ = turnTowardAngleAccountingForVel(&e, baseAngle5: base, desiredAngle5: &desiredAngle5, velHigh: starshipVelHigh, velLow: starshipVelLow)
+                    desiredVel = desiredVel &+ 0x0A
+                    adjustVelocity(&e, desired: desiredVel)
+                    return
+                }
                 e.tempFlags |= 0x10
             }
             desiredVel = 4
@@ -489,10 +496,16 @@ public enum EnemyAI {
         let cur = e.angle >> 3
         let diff = cur &- desiredAngle5
         if diff == 0 { return 0 }
-        let action = angleToActionTable[Int((diff >> 2) & 7)]
-        if (action & 1) != 0 && e.velocity > 0 { e.velocity &-= 1 }
-        if (action & 2) != 0 && e.velocity > 0 { e.velocity &-= 1 }
-        if (action & 4) != 0 {
+        var action = angleToActionTable[Int((diff >> 2) & 7)]
+        let bit0 = (action & 1) != 0
+        action >>= 1
+        if bit0 {
+            if e.velocity > 0 { e.velocity &-= 1 }
+            let bit1 = (action & 1) != 0
+            action >>= 1
+            if bit1 && e.velocity > 0 { e.velocity &-= 1 }
+        }
+        if (action & 1) != 0 {
             e.angle &+= 2
         } else {
             e.angle &-= 2

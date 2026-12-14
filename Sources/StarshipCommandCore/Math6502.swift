@@ -46,7 +46,7 @@ public enum Math6502 {
     ]
 
     public static func cosine(_ angleIndex32: Int) -> UInt8 {
-        sineTable[(angleIndex32 + 8) & 31]
+        sineTable[(angleIndex32 + 24) & 31]
     }
 
     public static func sine(_ angleIndex32: Int) -> UInt8 {
@@ -136,11 +136,10 @@ public enum Math6502 {
         }
         temp8 = (temp8 << 1) | (carry ? 1 : 0)
 
-        // X diff from 0x7E (using carry from Y subtraction, matching 6502 lines 5192–5198)
-        let (xd1, b2a) = x.subtractingReportingBorrow(0x7E)
-        let (xd2, b2b) = xd1.subtractingReportingBorrow(carry ? 0 : 1)
-        carry = !(b2a || b2b)
-        var xPix = xd2
+        // X diff from 0x7E (`rol temp8` cleared Carry in 6502, so `sbc #$7e` subtracts 0x7F)
+        let (xd, b2) = x.subtractingReportingBorrow(0x7F)
+        carry = !b2
+        var xPix = xd
         if (xPix & 0x80) != 0 {
             xPix ^= 0xFF
         }
@@ -158,13 +157,10 @@ public enum Math6502 {
         let yIdx = Int(xPix)
         let tblIdx = Int(temp8 & 7)
 
-        func highSlope(_ k: Int) -> UInt8 {
-            // lines 5234–5235: SBC squares2_high + 255 - k, y (with C=1 from bcc/bcs path? Wait: let's match exact C)
-            // In 6502: `cmp y_pixels` before `angle_8_or_greater` branched with `bcc` (C=0), `angle_9` branched with `bcc` (C=0),
-            // `angle_10` branched with `bcc` (C=0), `angle_11` branched with `bcc` (C=0). Note `squares1_high[k+y] - squares2_high[255-k+y] - 1`
+        func highSlope(_ k: Int, carry: Bool) -> UInt8 {
             let h1 = squares.high1[k + yIdx]
             let h2 = squares.high2[255 - k + yIdx]
-            return h1 &- h2 &- 1
+            return h1 &- h2 &- (carry ? 0 : 1)
         }
 
         let xHalf = xPix >> 1
@@ -174,26 +170,30 @@ public enum Math6502 {
             let cmp192 = UInt8((sum >> 1) & 0xFF)
             if cmp192 < yPix {
                 // angle_11_or_greater
-                let prod = highSlope(210)
+                let prod = highSlope(210, carry: false)
                 return prod >= yPix ? angleResult11[tblIdx] : angleResult12[tblIdx]
             } else {
-                let prod = highSlope(137)
+                // cmp y_pixels branched with bcs (C=1)
+                let prod = highSlope(137, carry: true)
                 return prod >= yPix ? angleResult10[tblIdx] : angleResult11[tblIdx]
             }
         } else {
             let xQuarter = xHalf >> 1
             if xQuarter < yPix {
                 // angle_9_or_greater
-                let prod = highSlope(78)
+                let prod = highSlope(78, carry: false)
                 return prod >= yPix ? angleResult9[tblIdx] : angleResult10[tblIdx]
             }
             let xEighth = xQuarter >> 1
             if xEighth < yPix {
-                // angle_8_or_greater
-                let prod = highSlope(25)
-                return prod < yPix ? angleResult9[tblIdx] : angleResult8[tblIdx]
+                return angleResult9[tblIdx]
             }
-            return angleResult8[tblIdx]
+            let xSixteenth = xEighth >> 1
+            if xSixteenth >= yPix {
+                return angleResult8[tblIdx]
+            }
+            let prod = highSlope(25, carry: false)
+            return prod < yPix ? angleResult9[tblIdx] : angleResult8[tblIdx]
         }
     }
 

@@ -320,25 +320,23 @@ public final class StarshipSim {
 
                 // 5-bit multiply of 6-bit signed sine/cos by enemy velocity
                 let dx = mul5Bit(sByte, e.velocity)
-                let (xf, cx1) = e.xFrac.addingReportingOverflow(dx.frac)
-                e.xFrac = xf
-                let (xp1, cx2) = e.xPix.addingReportingOverflow(dx.pix &+ (cx1 ? 1 : 0))
-                e.xPix = xp1
-                if cx2 { e.xScr &+= 1 }
+                let xFracSum = Int(e.xFrac) + Int(dx.frac)
+                e.xFrac = UInt8(xFracSum & 0xFF)
+                let xPixSum = Int(e.xPix) + Int(dx.pix) + (xFracSum >> 8)
+                e.xPix = UInt8(xPixSum & 0xFF)
+                if xPixSum >= 0x100 { e.xScr &+= 1 }
                 if sByte != 0 && (sByte & 0x80) != 0 {
-                    // Wait: lines 2134–2140 check `ldy temp3` (post-shifted sine)! Wait: `temp3` was shifted right 5 times!
-                    // Actually signed 8-bit sine in 6502: when sByte >= 0x80 (negative), subtracting velocity*32/32 adjusts sign!
                     let (xp2, bx) = e.xPix.subtractingReportingOverflow(e.velocity)
                     e.xPix = xp2
                     if bx { e.xScr &-= 1 }
                 }
 
                 let dy = mul5Bit(cByte, e.velocity)
-                let (yf, cy1) = e.yFrac.addingReportingOverflow(dy.frac)
-                e.yFrac = yf
-                let (yp1, cy2) = e.yPix.addingReportingOverflow(dy.pix &+ (cy1 ? 1 : 0))
-                e.yPix = yp1
-                if cy2 { e.yScr &+= 1 }
+                let yFracSum = Int(e.yFrac) + Int(dy.frac)
+                e.yFrac = UInt8(yFracSum & 0xFF)
+                let yPixSum = Int(e.yPix) + Int(dy.pix) + (yFracSum >> 8)
+                e.yPix = UInt8(yPixSum & 0xFF)
+                if yPixSum >= 0x100 { e.yScr &+= 1 }
                 if cByte != 0 && (cByte & 0x80) != 0 {
                     let (yp2, by) = e.yPix.subtractingReportingOverflow(e.velocity)
                     e.yPix = yp2

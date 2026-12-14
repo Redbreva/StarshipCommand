@@ -574,15 +574,24 @@ enum HiResView {
         } else {
             p.text(CGPoint(x: lrs.minX + 10 * s, y: lrs.minY + 6 * s), .leftTop, "LONG RANGE", 10 * s, Painter.color(110, 165, 215))
             let grid = lrs.insetBy(dx: 16 * s, dy: 22 * s)
-            p.circleStroke(CGPoint(x: grid.midX, y: grid.midY + 4 * s), 70 * s, 1 * s, Painter.color(45, 120, 85, 0.45))
-            p.circleStroke(CGPoint(x: grid.midX, y: grid.midY + 4 * s), 35 * s, 1 * s, Painter.color(45, 120, 85, 0.45))
-            p.circleFilled(CGPoint(x: grid.midX, y: grid.midY + 4 * s), 3 * s, Painter.color(180, 240, 255))
+            let center = CGPoint(x: grid.midX, y: grid.midY + 4 * s)
+            let radius = 70 * s
+            p.circleStroke(center, radius, 1 * s, Painter.color(45, 120, 85, 0.45))
+            p.circleStroke(center, 35 * s, 1 * s, Painter.color(45, 120, 85, 0.45))
+            // Central 5x5-screen Short-Range Scanner footprint
+            let srBoxSize = (5.0 / 31.0) * radius
+            p.rectStroke(
+                CGRect(x: center.x - srBoxSize * 0.5, y: center.y - srBoxSize * 0.5, width: srBoxSize, height: srBoxSize),
+                1 * s,
+                Painter.color(85, 175, 235, 0.4)
+            )
+            p.circleFilled(center, 3 * s, Painter.color(180, 240, 255))
             for e in sim.enemies where !e.isExploding {
                 if e.xScr >= 0x60 && e.xScr < 0x9F && e.yScr >= 0x60 && e.yScr < 0x9F {
-                    let fx = CGFloat(e.xScr - 0x60) / 63.0
-                    let fy = CGFloat(e.yScr - 0x60) / 63.0
-                    let bx = grid.minX + fx * grid.width
-                    let by = grid.minY + 4 * s + fy * grid.height
+                    let dx = CGFloat(Int(e.xScr) - 0x7F) / 31.0 * radius
+                    let dy = CGFloat(Int(e.yScr) - 0x7F) / 31.0 * radius
+                    let bx = center.x + dx
+                    let by = center.y + dy
                     let col = e.baseClass == 0 ? Painter.color(255, 110, 75) : Painter.color(80, 255, 195)
                     p.circleFilled(CGPoint(x: bx, y: by), 3.0 * s, col)
                 }

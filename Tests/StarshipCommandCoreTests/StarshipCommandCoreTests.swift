@@ -217,4 +217,98 @@ final class StarshipCommandCoreTests: XCTestCase {
             }
         }
     }
+
+    func testCosineTableMatches6502UpIsNegativeY() {
+        XCTAssertEqual(Math6502.cosine(0), 0xFA)
+        XCTAssertEqual(Math6502.cosine(8), 0)
+        XCTAssertEqual(Math6502.cosine(16), 6)
+        XCTAssertEqual(Math6502.cosine(24), 0)
+        XCTAssertEqual(Math6502.sine(0), 0)
+        XCTAssertEqual(Math6502.sine(8), 6)
+        XCTAssertEqual(Math6502.sine(16), 0)
+        XCTAssertEqual(Math6502.sine(24), 0xFA)
+    }
+
+    func testEnemiesConvergeFromAllFourQuadrants() {
+        let spawnPoints: [(xScr: UInt8, yScr: UInt8, initAngle: UInt8)] = [
+            (0x7F, 0x5F, 0x00), // Above starship, facing away (up), tests cosine(16) == +6 & action==2 turn
+            (0x7F, 0x9F, 0x80), // Below starship, facing away (down), tests cosine(0) == -6 & action==2 turn
+            (0x5F, 0x7F, 0xC0), // Left of starship, facing away (left)
+            (0x9F, 0x7F, 0x40), // Right of starship, facing away (right)
+        ]
+        for sp in spawnPoints {
+            let sim = StarshipSim()
+            sim.startNewGame(preserveRotDamper: false)
+            sim.velHigh = 0
+            sim.velLow = 0
+            // Park slots 1..7 far away so slot 0 is isolated without enemy-enemy collisions
+            for i in 1..<8 {
+                sim.enemies[i].energy = 0
+                sim.enemies[i].flagsOrExplosionTimer = 0
+                sim.enemies[i].onScreen = false
+                sim.enemies[i].xScr = 0x10
+                sim.enemies[i].yScr = 0x10
+            }
+            sim.enemies[0].energy = 0xFF
+            sim.enemies[0].xScr = sp.xScr
+            sim.enemies[0].yScr = sp.yScr
+            sim.enemies[0].xPix = 0x80
+            sim.enemies[0].yPix = 0x80
+            sim.enemies[0].xFrac = 0
+            sim.enemies[0].yFrac = 0
+            sim.enemies[0].angle = sp.initAngle
+            sim.enemies[0].velocity = 0x10
+            sim.enemies[0].flagsOrExplosionTimer = 3 // non-retreating pursuit behaviour
+            sim.enemies[0].tempFlags = 0
+            sim.enemies[0].onScreen = false
+
+            var reachedCloseRange = false
+            let inputs = CombatInputs()
+            for _ in 0..<1500 {
+                sim.step(inputs: inputs)
+                let dx = abs(Int(sim.enemies[0].xScr) - 0x7F)
+                let dy = abs(Int(sim.enemies[0].yScr) - 0x7F)
+                if sim.enemies[0].onScreen || (dx <= 1 && dy <= 1) {
+                    reachedCloseRange = true
+                    break
+                }
+            }
+            XCTAssertTrue(
+                reachedCloseRange,
+                "Enemy spawned at (\(String(sp.xScr, radix: 16)), \(String(sp.yScr, radix: 16))) did not converge (final \(String(sim.enemies[0].xScr, radix: 16)), \(String(sim.enemies[0].yScr, radix: 16)))"
+            )
+        }
+    }
+
+    func testLongRangeScannerCenterAlignment() {
+        let session = Session(recordsURL: nil, persistDefaults: false)
+        session.sim.startNewGame(preserveRotDamper: false)
+        session.screen = .playing
+        session.sim.shieldsActive = false
+        session.sim.scannerFailureDuration = 0
+        for i in 0..<8 {
+            session.sim.enemies[i].energy = 0
+            session.sim.enemies[i].xScr = 0x10
+            session.sim.enemies[i].yScr = 0x10
+        }
+        // Enemy 0 directly 1 screen above player -> (256 + 31, 31)
+        session.sim.enemies[0].energy = 0xFF
+        session.sim.enemies[0].xScr = 0x7F
+        session.sim.enemies[0].yScr = 0x7E
+        // Enemy 1 directly 1 screen left of player at center Y -> (256 + 30, 32)
+        session.sim.enemies[1].energy = 0xFF
+        session.sim.enemies[1].xScr = 0x7E
+        session.sim.enemies[1].yScr = 0x7F
+
+        let renderer = BBCRenderer()
+        renderer.render(session)
+
+        func pixel(_ x: Int, _ y: Int) -> Bool {
+            renderer.buffer[y * BBCRenderer.width + x]
+        }
+
+        XCTAssertTrue(pixel(256 + 31, 32), "Player center dot must be at (256+31, 32)")
+        XCTAssertTrue(pixel(256 + 31, 31), "yScr == $7E must plot 1 px above player dot at y=31")
+        XCTAssertTrue(pixel(256 + 30, 32), "yScr == $7F must align with player dot row y=32")
+    }
 }
