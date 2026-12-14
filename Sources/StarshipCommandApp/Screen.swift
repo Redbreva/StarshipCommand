@@ -1,0 +1,177 @@
+import AppKit
+import StarshipCommandCore
+
+/// Draws one whole frame into a window-sized flipped context: the letterboxed 1024x768 game
+/// picture (BBC Mode 4 or Hi-Res) and the 64-pt clickable BBC function-key strip.
+final class Screen {
+    static let logicalW: CGFloat = 1024, pictureH: CGFloat = 768, stripH: CGFloat = 64
+
+    var hover: Int? = nil
+    private let bbc = BBCRenderer()
+
+    struct Layout {
+        var game: CGRect
+        var strip: CGRect
+        var scale: CGFloat
+    }
+
+    static func layout(_ size: CGSize, showStrip: Bool) -> Layout {
+        let sh = showStrip ? stripH : 0
+        let lh = pictureH + sh
+        let s = max(min(size.width / logicalW, size.height / lh), 0.1)
+        let tw = logicalW * s, th = lh * s
+        let ox = (size.width - tw) / 2, oy = (size.height - th) / 2
+        return Layout(
+            game: CGRect(x: ox, y: oy, width: logicalW * s, height: pictureH * s),
+            strip: CGRect(x: ox, y: oy + pictureH * s, width: logicalW * s, height: sh * s),
+            scale: s
+        )
+    }
+
+    func draw(_ session: Session, in ctx: CGContext, size: CGSize) {
+        let p = Painter(ctx: ctx)
+        p.rectFilled(CGRect(origin: .zero, size: size), Painter.color(10, 11, 14))
+        let l = Screen.layout(size, showStrip: session.showKeyStrip)
+
+        ctx.saveGState()
+        ctx.clip(to: l.game)
+        if session.hiresMode {
+            HiResView.draw(p, rect: l.game, scale: l.scale, session: session)
+        } else {
+            bbc.render(session)
+            if let img = bbcImage(session) {
+                p.image(img, in: l.game)
+            }
+        }
+        ctx.restoreGState()
+
+        if session.showKeyStrip {
+            KeyStrip.draw(p, l.strip, l.scale, session, hover: hover)
+        }
+    }
+
+    private func bbcImage(_ session: Session) -> CGImage? {
+        let px = bbc.present(scanlines: session.scanlines, phosphor: session.phosphor)
+        let data = px.withUnsafeBufferPointer { Data(buffer: $0) } as CFData
+        guard let provider = CGDataProvider(data: data) else { return nil }
+        let info = CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue)
+        return CGImage(
+            width: BBCRenderer.outWidth,
+            height: BBCRenderer.outHeight,
+            bitsPerComponent: 8,
+            bitsPerPixel: 32,
+            bytesPerRow: BBCRenderer.outWidth * 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: info,
+            provider: provider,
+            decode: nil,
+            shouldInterpolate: false,
+            intent: .defaultIntent
+        )
+    }
+}
+
+/// The clickable 12-key BBC function-key strip under the screen.
+enum KeyStrip {
+    static let buttons = 12
+
+    struct KeySpec {
+        let fk: String
+        let shortcut: String
+        let title: String
+        let setting: String
+        let isOn: Bool
+        let isDimmed: Bool
+    }
+
+    static func buttonRect(_ strip: CGRect, _ i: Int) -> CGRect {
+        let s = strip.width / 1024
+        let margin = 8 * s, gap = 4 * s
+        let bw = (strip.width - 2 * margin - gap * CGFloat(buttons - 1)) / CGFloat(buttons)
+        return CGRect(
+            x: strip.minX + margin + CGFloat(i) * (bw + gap),
+            y: strip.minY + 6 * s,
+            width: bw,
+            height: strip.height - 12 * s
+        )
+    }
+
+    static func button(at pt: CGPoint, strip: CGRect) -> Int? {
+        guard strip.contains(pt) else { return nil }
+        return (0..<buttons).first { buttonRect(strip, $0).contains(pt) }
+    }
+
+    static func specs(_ session: Session) -> [KeySpec] {
+        let sim = session.sim
+        let inCombat = session.screen == .playing && session.overlay == .none
+
+        let f1Title: String
+        let f1State: String
+        let f1Blue: Bool
+        if inCombat && session.paused {
+            f1Title = "Resume"; f1State = "Paused"; f1Blue = false
+        } else if inCombat {
+            f1Title = "Playing"; f1State = String(format: "Cmd %02d", sim.commandNumber); f1Blue = true
+        } else {
+            f1Title = "Play"; f1State = session.screen == .combatPrep ? "Launch" : "Start"; f1Blue = false
+        }
+
+        let gfx: String
+        if session.hiresMode { gfx = "Hi-Res" }
+        else if session.phosphor == .green { gfx = "BBC Green" }
+        else if session.phosphor == .amber { gfx = "BBC Amber" }
+        else { gfx = "BBC Mode" }
+
+        return [
+            KeySpec(fk: "F1", shortcut: "RET", title: f1Title, setting: f1State, isOn: f1Blue, isDimmed: false),
+            KeySpec(fk: "F2", shortcut: "B/V", title: "Shields", setting: sim.shieldMode.rawValue, isOn: inCombat && sim.shieldsActive, isDimmed: !inCombat),
+            KeySpec(fk: "F3", shortcut: "1/2", title: "Rot Damp", setting: sim.rotDamper ? "ON" : "OFF", isOn: sim.rotDamper, isDimmed: false),
+            KeySpec(fk: "F4", shortcut: "3/4", title: "Vel Damp", setting: sim.velDamper ? "ON" : "OFF", isOn: sim.velDamper, isDimmed: false),
+            KeySpec(fk: "F5", shortcut: "", title: "Records", setting: "Fleet", isOn: session.overlay == .records, isDimmed: false),
+            KeySpec(fk: "F6", shortcut: "", title: "Controls", setting: "Keys", isOn: session.overlay == .controls, isDimmed: false),
+            KeySpec(fk: "F7", shortcut: "", title: "Sound", setting: session.soundEnabled ? "ON" : "OFF", isOn: session.soundEnabled, isDimmed: false),
+            KeySpec(fk: "F8", shortcut: "", title: "Control", setting: session.controlMode.rawValue, isOn: session.controlMode == .joystick, isDimmed: false),
+            KeySpec(fk: "F9", shortcut: "P", title: "Pause", setting: session.paused ? "ON" : "OFF", isOn: session.paused, isDimmed: !inCombat),
+            KeySpec(fk: "F10", shortcut: "", title: "Full Scrn", setting: "Window", isOn: false, isDimmed: false),
+            KeySpec(fk: "F11", shortcut: "", title: "Timing", setting: session.authenticFps ? "30 FPS" : "60 FPS", isOn: session.authenticFps, isDimmed: false),
+            KeySpec(fk: "F12", shortcut: "", title: "Display", setting: gfx, isOn: session.hiresMode, isDimmed: false)
+        ]
+    }
+
+    static func draw(_ p: Painter, _ strip: CGRect, _ scale: CGFloat, _ session: Session, hover: Int?) {
+        let s = max(strip.width / 1024, 0.25)
+        p.rectFilled(strip, Painter.color(28, 26, 24))
+        p.line(CGPoint(x: strip.minX, y: strip.minY), CGPoint(x: strip.maxX, y: strip.minY), max(2 * s, 1), Painter.color(110, 98, 82))
+
+        for (i, k) in specs(session).enumerated() {
+            let r = buttonRect(strip, i)
+            let hovered = hover == i && !k.isDimmed
+            let base: CGColor, top: CGColor, bottom: CGColor
+            if k.isDimmed {
+                base = Painter.color(72, 34, 30)
+                top = Painter.color(92, 46, 40)
+                bottom = Painter.color(42, 18, 16)
+            } else if k.isOn {
+                base = hovered ? Painter.color(64, 158, 228) : Painter.color(44, 132, 200)
+                top = Painter.color(110, 195, 255)
+                bottom = Painter.color(20, 68, 115)
+            } else {
+                base = hovered ? Painter.color(218, 52, 34) : Painter.color(186, 36, 22)
+                top = hovered ? Painter.color(248, 108, 86) : Painter.color(225, 76, 56)
+                bottom = Painter.color(112, 16, 10)
+            }
+
+            let bevel = max(2 * s, 1)
+            p.rectFilled(r.insetBy(dx: -s, dy: -s), Painter.color(12, 10, 10), radius: 4 * s)
+            p.rectFilled(r, base, radius: 4 * s)
+            p.line(CGPoint(x: r.minX + 2 * s, y: r.minY + s), CGPoint(x: r.maxX - 2 * s, y: r.minY + s), bevel, top)
+            p.line(CGPoint(x: r.minX + 2 * s, y: r.maxY - 2 * s), CGPoint(x: r.maxX - 2 * s, y: r.maxY - 2 * s), bevel, bottom)
+
+            let alpha: CGFloat = k.isDimmed ? 0.50 : 1.0
+            let label = k.shortcut.isEmpty ? k.fk : "\(k.fk)/\(k.shortcut)"
+            p.text(CGPoint(x: r.midX, y: r.minY + 4 * s), .centerTop, label, 11 * s, Painter.color(255, 240, 185, alpha), regular: true)
+            p.text(CGPoint(x: r.midX, y: r.minY + 19 * s), .centerTop, k.title.uppercased(), 10 * s, Painter.color(255, 255, 255, alpha), regular: true)
+            p.text(CGPoint(x: r.midX, y: r.minY + 33 * s), .centerTop, k.setting.uppercased(), 10 * s, Painter.color(255, 228, 110, alpha), regular: true)
+        }
+    }
+}

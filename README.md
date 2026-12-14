@@ -1,0 +1,81 @@
+# Starship Command (macOS Native Edition) — v1.0
+
+A standalone, native macOS recreation of **Starship Command 2022 Edition** — Toby Nelson's (`TobyLobster`) modernized 6502 overhaul of Peter Irvin's 1983 Acornsoft BBC Micro classic — built in pure Swift with **AppKit**, **AVFoundation**, **GameController**, and **CoreHaptics** with zero external dependencies.
+
+Defend the frontiers of space in a battle starship against waves of eight enemy raiders and cloakable cruisers. Manage your energy core across thrust, rotation, torpedoes, and shields; toggle between **Long-Range Scanners** and **4× Shields** (or engage **Auto-Changeover**); eject in an escape capsule before destruction; and earn promotion (or a posthumous monument) from Star-Fleet's 2022 awards board.
+
+Play in authentic **BBC Mode 4** (`320 × 256` with CRT scanlines and Classic, Green, or Amber phosphor) — the default on launch — or switch at any time to the **Hi-Res Tactical Bridge** (`1024 × 768`) with `F12`.
+
+The simulation and data tables are ported directly from [`TobyLobster/StarshipCommand2022`](https://github.com/TobyLobster/StarshipCommand2022) (`starcommand_acme.asm`).
+
+## Gallery
+
+| Frontiers Title (BBC Mode 4) | Frontiers Title (Hi-Res) | Combat Preparation (BBC Mode 4) |
+|---|---|---|
+| ![BBC Title](docs/00_bbc_title.png) | ![Hi-Res Title](docs/01_hires_title.png) | ![Combat Prep](docs/02_bbc_prep.png) |
+
+| Combat (BBC Mode 4) | Combat (Hi-Res Bridge) | Green Phosphor |
+|---|---|---|
+| ![BBC Combat](docs/03_bbc_combat.png) | ![Hi-Res Combat](docs/04_hires_combat.png) | ![Green Phosphor](docs/05_bbc_green.png) |
+
+| Amber Phosphor | Shields & Explosion (Hi-Res) | Scanner Static & Low Energy (BBC) |
+|---|---|---|
+| ![Amber Phosphor](docs/06_bbc_amber.png) | ![Hi-Res Explosion](docs/07_hires_explosion.png) | ![BBC Static](docs/08_bbc_static.png) |
+
+| Debrief & Awards (Hi-Res) | Debrief & Awards (BBC Mode 4) | Star-Fleet Records |
+|---|---|---|
+| ![Hi-Res Debrief](docs/09_hires_debrief.png) | ![BBC Debrief](docs/10_bbc_debrief.png) | ![Records](docs/11_hires_records.png) |
+
+## Downloads
+
+| Release | What | Files |
+|---|---|---|
+| **v1.0** | Native Swift macOS app + User Guide | `StarshipCommand-v1.0-macOS-arm64.dmg` / `.zip` |
+
+Both downloads are on the [Releases](../../releases) page (requires macOS 14 or later on Apple Silicon). The app is ad-hoc signed, not notarised: on first launch, right-click **Starship Command.app** and choose **Open** (or allow it in **System Settings › Privacy & Security**).
+
+## Key Features
+
+- **Two Display Modes (`F12`)**:
+  - **BBC Mode 4 (default)**: faithful `320 × 256` monochrome display upscaled to `1024 × 768` with CRT scanlines and **Classic / Green / Amber** phosphor (`O`), spinning 128-star Frontiers globe, 13-ship debriefing header, and animated scanner static.
+  - **Hi-Res Tactical Bridge**: `768 × 768` space viewport with metallic starships, glowing thruster/RCS plumes, cyan shield aura, color-coded vector alien hulls, and a `256 × 768` Bridge Console.
+- **All 2022 Edition Content**:
+  - **11 playable starship designs** (up from 8 in 1983), cycling each command.
+  - **6 alien ship designs** (up from 2), expanded from 5-angle arc definitions to 32 orientations (`(0,1)`, `(2,3)`, `(4,5)` pairs) with 8 AI behaviours, cloaking, cluster torpedoes, and Command 1–13+ progression (including the gentle Command 1–2 enemy speed ramp).
+  - **Rotational dampers on by default** and remembered across games; velocity dampers toggleable independently.
+  - **Original random bonus quirk** (`0..$3F` binary added to BCD command score) plus **2022 Star-Fleet career awards** (6 career adjectives × 10 survival promotions & 10 posthumous honours).
+- **Dual Procedural Audio Sets**:
+  - BBC SN76489 square/noise envelopes (`envelope1`–`4`) plus `hexwab`'s VIA Timer 2 engine rumble (`16` seamless bands).
+  - Hi-Res sci-fi thrusters, photon torpedoes, shield impacts, and layered explosions.
+- **Persistence & Controllers**:
+  - Top-8 **Star-Fleet Records** and preferences stored in `~/Library/Application Support/StarshipCommand/`.
+  - Xbox and PlayStation controller support with `CoreHaptics` rumble.
+
+## Controls
+
+See [`CONTROLS.md`](CONTROLS.md) for the full keyboard, function-key strip, and controller reference.
+
+## User Guide
+
+The illustrated PDF user guide, `StarshipCommand_UserGuide.pdf`, is packed beside the app in the release downloads. It is built from `docs/guide/StarshipCommand_UserGuide.md` by `python3 docs/guide/build_guide.py` (using `wordcraft-cli`). Edit the Markdown, not the PDF: `./package_release.sh` rebuilds it automatically.
+
+## Building & Testing
+
+```zsh
+./run_tests.sh
+./bundle_app.sh
+open ~/Developer/Builds/StarshipCommand/Starship\ Command.app
+```
+
+Everything builds outside iCloud Drive in `~/Developer/Builds/StarshipCommand/` (set `STARSHIP_COMMAND_BUILD_DIR` to override). `./package_release.sh 1.0` builds the `.dmg`, `.zip`, and `SHA256SUMS` in `dist/`. `StarshipCommandApp --snapshot <dir>` renders the gallery PNGs, and `StarshipCommandApp --trace` prints a deterministic combat + debrief trace.
+
+## Project Structure
+
+| Path | What |
+|---|---|
+| `Sources/StarshipCommandCore/` | Pure Swift core: `Math6502.swift`, `ShipData.swift`, `EnemyData.swift`, `StarshipSim.swift`, `EnemyAI.swift`, `AwardsAndText.swift`, `BBCRenderer.swift`, `BBCFont.swift`, `SoundSynth.swift`, `Session.swift`, `Trace.swift` |
+| `Sources/StarshipCommandApp/` | Native macOS host: `main.swift`, `Screen.swift`, `HiResView.swift`, `Painter.swift`, `Input.swift`, `Audio.swift`, `Snapshot.swift` |
+| `Tests/StarshipCommandCoreTests/` | Unit tests covering sprites, 32-angle expansion, math, bonus quirk, awards, AI, audio, and trace |
+| `assets/` | App icon (`AppIcon.png`) |
+| `docs/` | 1024-px gallery screenshots and `guide/` (`StarshipCommand_UserGuide.md`, `build_guide.py`) |
+| `run_tests.sh`, `bundle_app.sh`, `package_release.sh` | Test runner, `.app` bundler, and release packager |
