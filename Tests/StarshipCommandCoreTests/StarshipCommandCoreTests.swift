@@ -152,4 +152,69 @@ final class StarshipCommandCoreTests: XCTestCase {
         XCTAssertGreaterThan(SoundSynth.wav(SoundSynth.starshipTorpedo(hires: false)).count, 44)
         XCTAssertGreaterThan(SoundSynth.wav(SoundSynth.enemyExplosion(hires: true)).count, 44)
     }
+
+    func testEnemyRotationDoesNotMirrorOrFlicker() {
+        for (rot, expectedRightSide) in [(UInt8(0x85), false), (UInt8(0x7B), true)] {
+            var p = Math6502.RotationParams()
+            p.rotMag = 5
+            p.eorMask = rot >= 0x80 ? 0x00 : 0xFF
+            p.cosine = Math6502.starshipRotationCosineTable[5]
+            p.sineMag = Math6502.starshipRotationSineTable[5]
+
+            var xf: UInt8 = 0, xp: UInt8 = 0x80, xs: UInt8 = 0x7F
+            var yf: UInt8 = 0, yp: UInt8 = 0x80, ys: UInt8 = 0x6F
+            var prevDx = 0.0
+            for _ in 0..<8 {
+                Math6502.updateEnemyPosition24(
+                    prevXFrac: xf, prevXPix: xp, prevXScr: xs,
+                    prevYFrac: yf, prevYPix: yp, prevYScr: ys,
+                    xFrac: &xf, xPix: &xp, xScr: &xs,
+                    yFrac: &yf, yPix: &yp, yScr: &ys,
+                    starshipRotation: rot,
+                    params: p
+                )
+                let dx = Double((Int(xs) << 8) + Int(xp) - 0x7F80) / 256.0
+                let dy = Double((Int(ys) << 8) + Int(yp) - 0x7F80) / 256.0
+                let radius = sqrt(dx * dx + dy * dy)
+                XCTAssertGreaterThan(radius, 15.5)
+                XCTAssertLessThan(radius, 16.5)
+                if expectedRightSide {
+                    XCTAssertGreaterThan(dx, prevDx)
+                } else {
+                    XCTAssertLessThan(dx, prevDx)
+                }
+                prevDx = dx
+            }
+        }
+
+        // End-to-end StarshipSim check: turning right moves an ahead enemy steadily left on radar without flipping sign
+        for (dir, expectLeftOnRadar) in [(1, true), (-1, false)] {
+            let sim = StarshipSim()
+            sim.startNewGame(preserveRotDamper: false)
+            sim.velHigh = 0
+            sim.velLow = 0
+            for i in 0..<8 {
+                sim.enemies[i].xScr = 0x40; sim.enemies[i].yScr = 0x40
+                sim.enemies[i].velocity = 0; sim.enemies[i].onScreen = false
+            }
+            sim.enemies[0].xScr = 0x7F; sim.enemies[0].xPix = 0x80; sim.enemies[0].xFrac = 0
+            sim.enemies[0].yScr = 0x6F; sim.enemies[0].yPix = 0x80; sim.enemies[0].yFrac = 0
+
+            var inputs = CombatInputs()
+            inputs.rotate = dir
+            var lastX = Int(sim.enemies[0].xScr) << 8 | Int(sim.enemies[0].xPix)
+            for _ in 0..<6 {
+                sim.step(inputs: inputs)
+                let curX = Int(sim.enemies[0].xScr) << 8 | Int(sim.enemies[0].xPix)
+                if expectLeftOnRadar {
+                    XCTAssertLessThanOrEqual(curX, lastX)
+                    XCTAssertLessThan(sim.enemies[0].xScr, 0x80)
+                } else {
+                    XCTAssertGreaterThanOrEqual(curX, lastX)
+                    XCTAssertGreaterThanOrEqual(sim.enemies[0].xScr, 0x7F)
+                }
+                lastX = curX
+            }
+        }
+    }
 }

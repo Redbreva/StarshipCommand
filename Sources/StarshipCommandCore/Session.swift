@@ -200,7 +200,7 @@ public final class Session {
             return
         }
         var p = Math6502.RotationParams()
-        p.eorMask = 0xFF
+        p.eorMask = 0x00
         p.rotMag = 5
         p.cosine = Math6502.starshipRotationCosineTable[5] // $CE
         p.sineMag = Math6502.starshipRotationSineTable[5]   // $0A

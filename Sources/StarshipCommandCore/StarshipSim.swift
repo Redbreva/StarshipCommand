@@ -484,10 +484,10 @@ public final class StarshipSim {
         let mag: Int
         if rotation >= 0x80 {
             mag = Int(rotation - 0x80)
-            p.eorMask = 0xFF
+            p.eorMask = 0x00
         } else {
             mag = Int(0x80 - rotation)
-            p.eorMask = 0x00
+            p.eorMask = 0xFF
         }
         let clampedMag = min(max(mag, 0), 5)
         p.rotMag = clampedMag
