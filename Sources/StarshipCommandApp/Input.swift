@@ -1,4 +1,5 @@
 import AppKit
+import BBCController
 import CoreHaptics
 import GameController
 import StarshipCommandCore
@@ -23,6 +24,10 @@ final class Input {
     private var typedChars: [Character] = []
     private(set) var shift = false
     var useController = false
+
+    let controllerMonitor = BBCControllerMonitor()
+    var hasController: Bool { controllerMonitor.hasController }
+    var controllerBattery: BBCControllerBattery? { controllerMonitor.battery }
 
     private var prevButtons: UInt32 = 0
     private var discoveryStarted = false
@@ -63,13 +68,8 @@ final class Input {
     // MARK: - Controller
 
     private func currentController() -> GCController? {
-        if !discoveryStarted {
-            discoveryStarted = true
-            GCController.shouldMonitorBackgroundEvents = true
-            GCController.startWirelessControllerDiscovery(completionHandler: nil)
-        }
-        if let c = GCController.current, c.extendedGamepad != nil { return c }
-        return GCController.controllers().first { $0.extendedGamepad != nil }
+        controllerMonitor.refreshController()
+        return controllerMonitor.controller
     }
 
     func poll(keyPresses: [UInt16], rotDamperNow: Bool, velDamperNow: Bool) -> GameControls {

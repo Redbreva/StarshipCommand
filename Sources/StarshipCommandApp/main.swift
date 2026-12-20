@@ -1,4 +1,5 @@
 import AppKit
+import BBCController
 import QuartzCore
 import StarshipCommandCore
 
@@ -11,7 +12,7 @@ final class GameView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let app, let ctx = NSGraphicsContext.current?.cgContext else { return }
-        app.screen.draw(app.session, in: ctx, size: bounds.size)
+        app.screen.draw(app.session, in: ctx, size: bounds.size, controllerSession: app.controllerSession)
     }
 
     override func updateTrackingAreas() {
@@ -47,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let screen = Screen()
     let input = Input()
     let audio: Audio
+    lazy var controllerSession = BBCControllerSession(monitor: input.controllerMonitor, allowedModes: [.keys, .joystick])
 
     private var displayLink: CADisplayLink?
     private var lastTime: CFTimeInterval = 0
@@ -57,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         super.init()
         audio.enabled = session.soundEnabled
         audio.setHires(session.hiresMode)
+        session.controlMode = controllerSession.isJoystickActive ? .joystick : .keys
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -143,6 +146,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func handleFKey(_ f: Int) {
+        if f == 8 {
+            controllerSession.cycleMode()
+            session.controlMode = controllerSession.isJoystickActive ? .joystick : .keys
+            return
+        }
+        if f == 1 || f == 9 {
+            controllerSession.clearPauseBanner()
+        }
         if session.functionKey(f) {
             window.toggleFullScreen(nil)
         }
@@ -188,6 +199,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func step(_ dt: Double) {
         audio.updateCooldowns(dt)
         audio.enabled = session.soundEnabled
+        let ctrlTick = controllerSession.tick(
+            dt: dt,
+            isPlaying: session.screen == .playing && !session.paused && session.overlay == .none,
+            isPaused: session.paused,
+            allowBatteryPopup: session.screen != .nameEntry
+        )
+        if ctrlTick.shouldAutoPause {
+            session.paused = true
+            session.controlMode = .keys
+        }
+        if ctrlTick.didReconnect {
+            session.controlMode = .joystick
+        }
         input.useController = session.controlMode == .joystick
 
         let presses = input.takePressed()
@@ -209,11 +233,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         var continued = false
         for k in presses {
-            if k == Input.K.escape { session.escape(); continue }
+            if k == Input.K.escape {
+                if session.paused { controllerSession.clearPauseBanner() }
+                session.escape()
+                continue
+            }
             if let f = Input.K.fKeys[k] { handleFKey(f); continue }
             if k == Input.K.o { session.cyclePhosphor(); continue }
             if k == Input.K.p && session.screen == .playing && session.overlay == .none {
                 session.paused.toggle()
+                if !session.paused { controllerSession.clearPauseBanner() }
                 continue
             }
             if session.screen == .combatPrep && session.overlay == .none, let digit = Input.K.prepDigits[k] {

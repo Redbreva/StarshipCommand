@@ -10,6 +10,9 @@ let package = Package(
         .library(name: "StarshipCommandCore", targets: ["StarshipCommandCore"]),
         .executable(name: "StarshipCommandApp", targets: ["StarshipCommandApp"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/Redbreva/BBCGameKit.git", from: "1.0.1"),
+    ],
     targets: [
         .target(
             name: "StarshipCommandCore",
@@ -17,7 +20,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "StarshipCommandApp",
-            dependencies: ["StarshipCommandCore"],
+            dependencies: [
+                "StarshipCommandCore",
+                .product(name: "BBCController", package: "BBCGameKit"),
+            ],
             path: "Sources/StarshipCommandApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),

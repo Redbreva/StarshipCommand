@@ -1,4 +1,5 @@
 import AppKit
+import BBCController
 import StarshipCommandCore
 
 /// Draws one whole frame into a window-sized flipped context: the letterboxed 1024x768 game
@@ -28,7 +29,7 @@ final class Screen {
         )
     }
 
-    func draw(_ session: Session, in ctx: CGContext, size: CGSize) {
+    func draw(_ session: Session, in ctx: CGContext, size: CGSize, controllerSession: BBCControllerSession? = nil) {
         let p = Painter(ctx: ctx)
         p.rectFilled(CGRect(origin: .zero, size: size), Painter.color(10, 11, 14))
         let l = Screen.layout(size, showStrip: session.showKeyStrip)
@@ -43,10 +44,50 @@ final class Screen {
                 p.image(img, in: l.game)
             }
         }
+        if let cs = controllerSession {
+            let s = max(l.scale, 0.35)
+            if cs.showLowBatteryBanner {
+                let text = "CONTROLLER BATTERY LOW: \(cs.lowBatteryToastPercent)%"
+                let bw = min(l.game.width - 40 * s, CGFloat(text.count) * 9.5 * s + 40 * s)
+                let rect = CGRect(x: l.game.midX - bw / 2, y: l.game.minY + 14 * s, width: bw, height: 30 * s)
+                p.rectFilled(rect, Painter.color(56, 22, 8, 0.92), radius: 6 * s)
+                _ = p.text(CGPoint(x: rect.midX, y: rect.midY), .centerCenter, text, 13 * s, Painter.color(255, 200, 68), regular: false)
+            }
+            if session.paused && session.overlay == .none {
+                let statusLine = "F8: \(cs.statusText(showNoController: false))"
+                let bannerLine: String
+                let bannerCol: CGColor
+                switch cs.pauseBanner {
+                case .disconnected:
+                    bannerLine = "CONTROLLER DISCONNECTED - RECONNECT OR USE KEYS"
+                    bannerCol = Painter.color(255, 110, 72)
+                case .reconnected:
+                    bannerLine = "CONTROLLER RECONNECTED - PRESS F1, F9 OR P TO RESUME"
+                    bannerCol = Painter.color(115, 245, 112)
+                case .none:
+                    bannerLine = ""
+                    bannerCol = Painter.color(255, 255, 255)
+                }
+                let bw = min(l.game.width - 40 * s, max(320 * s, CGFloat(max(bannerLine.count, statusLine.count)) * 8.6 * s + 36 * s))
+                let bh: CGFloat = bannerLine.isEmpty ? 30 * s : 52 * s
+                let rect = CGRect(x: l.game.midX - bw / 2, y: l.game.midY + 90 * s, width: bw, height: bh)
+                p.rectFilled(rect, Painter.color(12, 16, 24, 0.90), radius: 6 * s)
+                if !bannerLine.isEmpty {
+                    _ = p.text(CGPoint(x: rect.midX, y: rect.minY + 15 * s), .centerCenter, bannerLine, 12 * s, bannerCol, regular: false)
+                }
+                _ = p.text(CGPoint(x: rect.midX, y: rect.maxY - 14 * s), .centerCenter, statusLine, 12.5 * s, Painter.color(120, 215, 255), regular: false)
+            } else if session.overlay == .controls {
+                let statusLine = "F8: \(cs.statusText(showNoController: true))"
+                let bw = min(l.game.width - 40 * s, max(260 * s, CGFloat(statusLine.count) * 8.6 * s + 32 * s))
+                let rect = CGRect(x: l.game.midX - bw / 2, y: l.game.maxY - 40 * s, width: bw, height: 28 * s)
+                p.rectFilled(rect, Painter.color(12, 16, 24, 0.90), radius: 6 * s)
+                _ = p.text(CGPoint(x: rect.midX, y: rect.midY), .centerCenter, statusLine, 12.5 * s, Painter.color(255, 218, 108), regular: false)
+            }
+        }
         ctx.restoreGState()
 
         if session.showKeyStrip {
-            KeyStrip.draw(p, l.strip, l.scale, session, hover: hover)
+            KeyStrip.draw(p, l.strip, l.scale, session, hover: hover, controllerSession: controllerSession)
         }
     }
 
@@ -101,7 +142,7 @@ enum KeyStrip {
         return (0..<buttons).first { buttonRect(strip, $0).contains(pt) }
     }
 
-    static func specs(_ session: Session) -> [KeySpec] {
+    static func specs(_ session: Session, controllerSession: BBCControllerSession? = nil) -> [KeySpec] {
         let sim = session.sim
         let inCombat = session.screen == .playing && session.overlay == .none
 
@@ -130,7 +171,12 @@ enum KeyStrip {
             KeySpec(fk: "F5", shortcut: "", title: "Records", setting: "Fleet", isOn: session.overlay == .records, isDimmed: false),
             KeySpec(fk: "F6", shortcut: "", title: "Controls", setting: "Keys", isOn: session.overlay == .controls, isDimmed: false),
             KeySpec(fk: "F7", shortcut: "", title: "Sound", setting: session.soundEnabled ? "ON" : "OFF", isOn: session.soundEnabled, isDimmed: false),
-            KeySpec(fk: "F8", shortcut: "", title: "Control", setting: session.controlMode.rawValue, isOn: session.controlMode == .joystick, isDimmed: false),
+            KeySpec(
+                fk: "F8", shortcut: "", title: "Control",
+                setting: session.controlMode == .joystick ? "JOYSTICK" : "KEYS",
+                isOn: session.controlMode == .joystick,
+                isDimmed: controllerSession?.canToggleF8 == false
+            ),
             KeySpec(fk: "F9", shortcut: "P", title: "Pause", setting: session.paused ? "ON" : "OFF", isOn: session.paused, isDimmed: !inCombat),
             KeySpec(fk: "F10", shortcut: "", title: "Full Scrn", setting: "Window", isOn: false, isDimmed: false),
             KeySpec(fk: "F11", shortcut: "", title: "Timing", setting: session.authenticFps ? "30 FPS" : "60 FPS", isOn: session.authenticFps, isDimmed: false),
@@ -138,12 +184,12 @@ enum KeyStrip {
         ]
     }
 
-    static func draw(_ p: Painter, _ strip: CGRect, _ scale: CGFloat, _ session: Session, hover: Int?) {
+    static func draw(_ p: Painter, _ strip: CGRect, _ scale: CGFloat, _ session: Session, hover: Int?, controllerSession: BBCControllerSession? = nil) {
         let s = max(strip.width / 1024, 0.25)
         p.rectFilled(strip, Painter.color(28, 26, 24))
         p.line(CGPoint(x: strip.minX, y: strip.minY), CGPoint(x: strip.maxX, y: strip.minY), max(2 * s, 1), Painter.color(110, 98, 82))
 
-        for (i, k) in specs(session).enumerated() {
+        for (i, k) in specs(session, controllerSession: controllerSession).enumerated() {
             let r = buttonRect(strip, i)
             let hovered = hover == i && !k.isDimmed
             let base: CGColor, top: CGColor, bottom: CGColor
