@@ -74,6 +74,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>public.app-category.arcade-games</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Defend deep space against waves of raiders and cloaked cruisers in Peter Irvin's 1983 Acornsoft classic.</string>
     <key>GCSupportedGameControllers</key>
     <array>
         <dict>

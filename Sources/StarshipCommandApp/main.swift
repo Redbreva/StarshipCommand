@@ -112,6 +112,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appMenu.addItem(withTitle: "Quit Starship Command", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
+        let gameItem = NSMenuItem()
+        main.addItem(gameItem)
+        let gameMenu = NSMenu(title: "Game")
+        gameMenu.addItem(withTitle: "New Game (F1)", action: #selector(menuNewGame), keyEquivalent: "n")
+        gameMenu.addItem(withTitle: "Pause / Resume (F9)", action: #selector(menuPause), keyEquivalent: "p")
+        gameMenu.addItem(.separator())
+        gameMenu.addItem(withTitle: "Show Records in Finder", action: #selector(menuShowRecords), keyEquivalent: "")
+        gameItem.submenu = gameMenu
+
         let viewItem = NSMenuItem()
         main.addItem(viewItem)
         let viewMenu = NSMenu(title: "View")
@@ -121,14 +130,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         viewMenu.addItem(.separator())
         viewMenu.addItem(withTitle: "Toggle Large Starship Torpedoes", action: #selector(menuShipTorps), keyEquivalent: "")
         viewMenu.addItem(withTitle: "Toggle Large Enemy Torpedoes", action: #selector(menuEnemyTorps), keyEquivalent: "")
-        viewMenu.addItem(.separator())
-        viewMenu.addItem(withTitle: "Show Records in Finder", action: #selector(menuShowRecords), keyEquivalent: "")
         let fs = viewMenu.addItem(withTitle: "Toggle Full Screen", action: #selector(menuFullScreen), keyEquivalent: "f")
         fs.keyEquivalentModifierMask = [.command, .control]
         viewItem.submenu = viewMenu
         NSApp.mainMenu = main
     }
 
+    @objc func menuNewGame() { handleFKey(1) }
+    @objc func menuPause() { handleFKey(9) }
     @objc func menuDisplay() { handleFKey(12) }
     @objc func menuPhosphor() { session.cyclePhosphor() }
     @objc func menuTiming() { handleFKey(11) }
