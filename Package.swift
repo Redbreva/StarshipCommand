@@ -23,6 +23,7 @@ let package = Package(
             dependencies: [
                 "StarshipCommandCore",
                 .product(name: "BBCController", package: "BBCGameKit"),
+                .product(name: "BBCIconMask", package: "BBCGameKit"),
             ],
             path: "Sources/StarshipCommandApp",
             linkerSettings: [

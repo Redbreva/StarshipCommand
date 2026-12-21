@@ -31,7 +31,10 @@ cp "$BIN_PATH" "$APP/Contents/MacOS/StarshipCommandApp"
 chmod +x "$APP/Contents/MacOS/StarshipCommandApp"
 
 mkdir -p assets
-if [[ ! -f "assets/AppIcon.png" || "Sources/StarshipCommandApp/Snapshot.swift" -nt "assets/AppIcon.png" || "$BIN_PATH" -nt "assets/AppIcon.png" ]]; then
+REFRAME="$HOME/Developer/BBCGameKit/Tools/reframe_icon.swift"
+if [[ -f "assets/AppIcon_artwork.png" && -f "$REFRAME" ]]; then
+    swift "$REFRAME" "assets/AppIcon_artwork.png" "assets/AppIcon.png"
+elif [[ ! -f "assets/AppIcon.png" || "Sources/StarshipCommandApp/Snapshot.swift" -nt "assets/AppIcon.png" || "$BIN_PATH" -nt "assets/AppIcon.png" ]]; then
     "$BIN_PATH" --icon "assets/AppIcon.png"
 fi
 
