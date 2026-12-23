@@ -31,6 +31,12 @@ enum HiResView {
         }
     }
 
+    /// "PRESS RETURN...", with the controller's button first when there is one
+    private static func press(_ session: Session, _ keys: String) -> String {
+        guard let pad = session.padNames else { return "PRESS " + keys }
+        return "PRESS " + pad.confirm + (keys.contains(" OR ") ? ", " : " OR ") + keys
+    }
+
     // MARK: - Starfield Backdrop
 
     private static func drawBackdropStars(_ p: Painter, _ g: CGRect, _ s: CGFloat) {
@@ -77,7 +83,7 @@ enum HiResView {
         p.ctx.saveGState()
         p.ctx.setShadow(offset: .zero, blur: 9 * s, color: Painter.color(0, 4, 14))
         for _ in 0..<2 {
-            p.text(CGPoint(x: cx, y: g.minY + 662 * s), .centerTop, "PRESS RETURN OR F1 TO BEGIN YOUR FIRST COMMAND", 17 * s, Painter.color(255, 240, 140))
+            p.text(CGPoint(x: cx, y: g.minY + 662 * s), .centerTop, press(session, "RETURN OR F1 TO BEGIN YOUR FIRST COMMAND"), 17 * s, Painter.color(255, 240, 140))
             p.text(CGPoint(x: cx, y: g.minY + 712 * s), .centerTop, "2022 EDITION BY TOBYLOBSTER  ·  MACOS NATIVE EDITION", 12 * s, Painter.color(170, 192, 228))
         }
         p.ctx.restoreGState()
@@ -120,8 +126,11 @@ enum HiResView {
             y += 80 * s
         }
 
-        p.text(CGPoint(x: cx, y: g.minY + 650 * s), .centerTop, "PRESS RETURN OR F1 TO LAUNCH STARSHIP", 18 * s, Painter.color(110, 245, 160))
+        p.text(CGPoint(x: cx, y: g.minY + 650 * s), .centerTop, press(session, "RETURN OR F1 TO LAUNCH STARSHIP"), 18 * s, Painter.color(110, 245, 160))
         p.text(CGPoint(x: cx, y: g.minY + 686 * s), .centerTop, "USE NUMBER KEYS 2-9 OR THE STRIP BELOW TO CHANGE OPTIONS", 12 * s, Painter.color(150, 175, 215))
+        if let pad = session.padNames {
+            p.text(CGPoint(x: cx, y: g.minY + 712 * s), .centerTop, "\(pad.help) KEY LIST  ·  \(pad.scores) HI-SCORES  ·  \(pad.back) BACK", 12 * s, Painter.color(255, 228, 120))
+        }
     }
 
     // MARK: - Controls & Records & Name Entry
@@ -153,7 +162,8 @@ enum HiResView {
             ("CONTROLLER (XBOX / PLAYSTATION)", [
                 ("LEFT STICK / D-PAD", "Rotate & Thrust / Brake"),
                 ("RT / R2 · LT / L2", "Thrust · Brake"),
-                ("RB / R1 / A / CROSS", "Fire Torpedoes"),
+                ("MENU / OPTIONS", "Start the Game · Pause / Resume"),
+                ("RB / R1 / A / CROSS", "Fire Torpedoes (A / Cross also Starts)"),
                 ("X / B / Y", "Rot Damper · Vel Damper · Auto Shields"),
                 ("LB + L3 / R3", "Escape Capsule Port / Starboard")
             ])
@@ -176,7 +186,7 @@ enum HiResView {
             y += h + 10 * s
         }
 
-        p.text(CGPoint(x: cx, y: g.minY + 700 * s), .centerTop, "PRESS RETURN OR ESC TO RETURN", 14 * s, Painter.color(170, 205, 245))
+        p.text(CGPoint(x: cx, y: g.minY + 704 * s), .centerTop, press(session, "RETURN OR ESC TO RETURN"), 14 * s, Painter.color(170, 205, 245))
     }
 
     private static func drawRecords(_ p: Painter, _ g: CGRect, _ s: CGFloat, _ session: Session) {
@@ -214,7 +224,7 @@ enum HiResView {
             }
         }
 
-        p.text(CGPoint(x: cx, y: g.minY + 678 * s), .centerTop, "PRESS RETURN OR ESC TO CONTINUE", 15 * s, Painter.color(170, 205, 245))
+        p.text(CGPoint(x: cx, y: g.minY + 678 * s), .centerTop, press(session, "RETURN OR ESC TO CONTINUE"), 15 * s, Painter.color(170, 205, 245))
     }
 
     private static func drawNameEntry(_ p: Painter, _ g: CGRect, _ s: CGFloat, _ session: Session) {
@@ -236,6 +246,9 @@ enum HiResView {
         p.text(CGPoint(x: field.midX, y: field.midY), .centerCenter, session.enteredName + cursor, 24 * s, Painter.white)
 
         p.text(CGPoint(x: cx, y: g.minY + 470 * s), .centerTop, "TYPE NAME (MAX 13 CHARS) AND PRESS RETURN", 14 * s, Painter.color(160, 190, 230))
+        if let pad = session.padNames {
+            p.text(CGPoint(x: cx, y: g.minY + 504 * s), .centerTop, "UP / DOWN LETTER  ·  \(pad.confirm) NEXT  ·  \(pad.back) RUB OUT  ·  \(pad.start) DONE", 14 * s, Painter.color(255, 228, 120))
+        }
     }
 
     // MARK: - Debriefing & 2022 Awards
@@ -281,7 +294,7 @@ enum HiResView {
             _ = p.wrappedText(award, in: CGRect(x: awardCard.minX + 28 * s, y: awardCard.minY + 46 * s, width: awardCard.width - 56 * s, height: 64 * s), size: 17 * s, lineHeight: 26 * s, color: Painter.color(255, 245, 210), align: .centerTop)
         }
 
-        let prompt = d.allowedAnotherCommand ? "PRESS RETURN OR F1 FOR NEXT COMMAND" : "PRESS RETURN TO CONTINUE"
+        let prompt = press(session, d.allowedAnotherCommand ? "RETURN OR F1 FOR NEXT COMMAND" : "RETURN TO CONTINUE")
         p.text(CGPoint(x: cx, y: g.minY + 670 * s), .centerTop, prompt, 18 * s, Painter.color(255, 235, 110))
     }
 

@@ -90,9 +90,12 @@ The window keeps a fixed **4:3 picture** above the clickable **12-key red BBC fu
 
 ## Xbox and PlayStation Controllers
 
-Switch **F8** FLY WITH (or Combat Prep **9**) to **JOYSTICK**. If a controller disconnects mid-combat, keyboard control remains active immediately.
+Press **A / Cross** or **Menu / Options** on the title to start: **F8** FLY WITH changes to **JOYSTICK** by itself. If a controller disconnects mid-combat, keyboard control remains active immediately.
 
-- **Left stick / D-pad:** Steer and thrust
+- **A / Cross:** Start, launch and continue
+- **Menu / Options:** Start straight into combat; pause and resume
+- **B / Circle:** Back; **X / Square** key list; **Y / Triangle** hi-scores
+- **Left stick / D-pad:** Steer and thrust (up and down choose letters when entering your name)
 - **RT / R2 and LT / L2:** Main thrust and retro brakes
 - **RB / R1 or A / Cross:** Fire torpedo burst
 - **X / B / Y:** Dampers and auto-shields

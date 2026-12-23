@@ -44,7 +44,19 @@ Press the key (hold `fn` if macOS is set to media keys), or click its button on 
 
 ## Xbox and PlayStation Controllers
 
-Connect a controller by Bluetooth or USB and switch `F8` FLY WITH (or Combat Prep `9`) to `JOYSTICK`.
+Connect a controller by Bluetooth or USB and press `A` / `Cross` or `Menu` / `Options` on the title: the game starts and `F8` FLY WITH changes to `JOYSTICK`. You can also choose it with `F8` or Combat Prep `9`.
+
+Away from combat:
+
+| Control | Action |
+|---|---|
+| `A` / `Cross` | Title to Combat Preparation, then launch; continue; resume from pause |
+| `Menu` / `Options` | Title straight into combat; pause / resume |
+| `B` / `Circle` | Close a page; Combat Preparation back to the title |
+| `X` / `Square`, `Y` / `Triangle` | Key list, hi-scores (title, Combat Preparation or paused) |
+| D-pad or left stick `↑` `↓` | Entering your name: change the letter. `A` / `Cross` next letter, `B` / `Circle` rub out, `Menu` / `Options` done |
+
+In combat:
 
 | Control | Action |
 |---|---|

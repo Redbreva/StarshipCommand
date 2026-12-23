@@ -85,6 +85,16 @@ public struct GameControls: Sendable {
     public init() {}
 }
 
+/// A press on a controller, by what it does away from combat
+public enum PadPress: Sendable { case confirm, start, back, help, scores, up, down, left, right }
+
+/// What the connected controller calls its buttons
+public struct PadNames: Sendable, Equatable {
+    public let confirm: String, start: String, back: String, help: String, scores: String
+    public static let xbox = PadNames(confirm: "A", start: "MENU", back: "B", help: "X", scores: "Y")
+    public static let playStation = PadNames(confirm: "CROSS", start: "OPTIONS", back: "CIRCLE", help: "SQUARE", scores: "TRIANGLE")
+}
+
 public final class Session {
     public static let authenticTickHz: Double = 50.0 * 39.0 / 64.0 // ~30.46875 Hz (game_speed = 32)
     public static let authenticPeriod: Double = 1.0 / authenticTickHz
@@ -103,6 +113,9 @@ public final class Session {
     public var soundEnabled = true
     public var controlMode: ControlMode = .keys
     public var showKeyStrip = true
+    /// Set while a controller is connected, so that the prompts can name its buttons
+    public var padNames: PadNames?
+    private var debriefSince = 0.0
 
     // Frontiers spinning 128-star globe state
     public var frontierStars: [StarPoint] = []
@@ -295,6 +308,7 @@ public final class Session {
                 if sim.commandFinished {
                     latestDebrief = sim.pendingDebrief
                     screen = .debriefing
+                    debriefSince = renderTime
                     events.append(.engineStop)
                     return
                 }
@@ -364,6 +378,64 @@ public final class Session {
         case .nameEntry:
             commitHighScore()
             return true
+        }
+    }
+
+    /// The controller on every screen but combat itself, and the pause button there. Returns `true` if the
+    /// press was used, so that the same press doesn't fire a torpedo.
+    @discardableResult
+    public func pad(_ press: PadPress) -> Bool {
+        if overlay != .none {
+            switch press {
+            case .confirm, .start, .back: escape()
+            case .help: openOverlay(.controls)
+            case .scores: openOverlay(.records)
+            default: return false
+            }
+            return true
+        }
+        switch (screen, press) {
+        case (.playing, .start):
+            functionKey(2)
+        case (.playing, .confirm) where paused:
+            paused = false
+        case (.playing, .help) where paused, (.frontiersTitle, .help), (.combatPrep, .help):
+            openOverlay(.controls)
+        case (.playing, .scores) where paused, (.frontiersTitle, .scores), (.combatPrep, .scores):
+            openOverlay(.records)
+        case (.frontiersTitle, .start):
+            functionKey(1) // straight into combat
+        case (.frontiersTitle, .confirm), (.combatPrep, .confirm), (.combatPrep, .start):
+            continueKey()
+        case (.combatPrep, .back):
+            escape()
+        case (.debriefing, .confirm), (.debriefing, .start):
+            // The last shots of a lost battle mustn't skip the report
+            guard renderTime - debriefSince > 0.8 else { return false }
+            continueKey()
+        case (.nameEntry, _):
+            padName(press)
+        default:
+            return false
+        }
+        return true
+    }
+
+    /// The name, a letter at a time: up and down change the last letter
+    private func padName(_ press: PadPress) {
+        let letters = Array(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")
+        switch press {
+        case .up, .down:
+            let last = enteredName.last.flatMap { letters.firstIndex(of: Character($0.uppercased())) } ?? 0
+            enteredName = String(enteredName.dropLast()) + String(letters[(last + (press == .up ? 1 : letters.count - 1)) % letters.count])
+        case .confirm, .right:
+            if !enteredName.isEmpty && enteredName.count < 13 { enteredName.append(" ") }
+        case .back, .left:
+            backspaceNameEntry()
+        case .start:
+            continueKey()
+        case .help, .scores:
+            break
         }
     }
 

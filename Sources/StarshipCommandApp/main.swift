@@ -155,6 +155,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
+    private func flyWith(_ mode: BBCControlMode) {
+        controllerSession.selectMode(mode)
+        session.controlMode = controllerSession.isJoystickActive ? .joystick : .keys
+    }
+
     private func handleFKey(_ f: Int) {
         if f == 8 {
             controllerSession.cycleMode()
@@ -222,6 +227,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if ctrlTick.didReconnect {
             session.controlMode = .joystick
         }
+
+        // The controller away from combat. Picking it up to start or go on chooses it, whatever F8 says.
+        let pad = input.padPresses(dt: dt)
+        session.padNames = input.padNames
+        let inCombat = session.screen == .playing && session.overlay == .none && !session.paused
+        if !inCombat, !controllerSession.isJoystickActive, pad.contains(.confirm) || pad.contains(.start) {
+            flyWith(.joystick)
+        }
+        if controllerSession.isJoystickActive {
+            for press in pad where session.pad(press) {
+                input.waitForFireRelease()
+                if !session.paused { controllerSession.clearPauseBanner() }
+            }
+        }
         input.useController = session.controlMode == .joystick
 
         let presses = input.takePressed()
@@ -257,7 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 continue
             }
             if session.screen == .combatPrep && session.overlay == .none, let digit = Input.K.prepDigits[k] {
-                session.prepKey(digit)
+                if digit >= 8 { flyWith(digit == 9 ? .joystick : .keys) } else { session.prepKey(digit) }
                 continue
             }
             if k == Input.K.ret || k == Input.K.enter || k == Input.K.space {

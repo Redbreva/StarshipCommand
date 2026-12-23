@@ -62,7 +62,7 @@ final class Screen {
                     bannerLine = "CONTROLLER DISCONNECTED - RECONNECT OR USE KEYS"
                     bannerCol = Painter.color(255, 110, 72)
                 case .reconnected:
-                    bannerLine = "CONTROLLER RECONNECTED - PRESS F1, F2 OR P TO RESUME"
+                    bannerLine = "CONTROLLER RECONNECTED - PRESS \(session.padNames?.confirm ?? "F1"), F2 OR P TO RESUME"
                     bannerCol = Painter.color(115, 245, 112)
                 case .none:
                     bannerLine = ""

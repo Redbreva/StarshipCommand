@@ -153,6 +153,16 @@ public final class BBCRenderer {
         }
     }
 
+    /// "Press <RETURN>", and the controller's button when there is one
+    private func drawPress(_ session: Session, _ word: String, row: Int) {
+        guard let pad = session.padNames else {
+            drawText("\(word) <RETURN>", col: word == "press" ? 12 : 13, row: row)
+            return
+        }
+        let text = "\(word) <RETURN> or <\(pad.confirm)>"
+        drawText(text, col: (40 - text.count) / 2, row: row)
+    }
+
     private func renderFrontiersTitle(_ session: Session) {
         // Spinning 128-star globe offset by +48 vertically (`eor_frontier_pixel`, line 9683)
         for star in session.frontierStars {
@@ -170,7 +180,7 @@ public final class BBCRenderer {
         _ = drawWrappedText(story, col: 3, startRow: 5, maxCols: 35)
 
         drawText("To begin your first command,", col: 6, row: 11)
-        drawText("press <RETURN>", col: 12, row: 12)
+        drawPress(session, "press", row: 12)
         drawText("2022 Edition by TobyLobster (v2)", col: 4, row: 31)
     }
 
@@ -198,7 +208,7 @@ public final class BBCRenderer {
                 drawChar("*", col: 9, row: r)
             }
         }
-        drawText("Press <RETURN>", col: 13, row: 31)
+        drawPress(session, "Press", row: 31)
     }
 
     private func renderControls(_ session: Session) {
@@ -228,7 +238,7 @@ public final class BBCRenderer {
         for (r, line) in items {
             drawText(line, col: 2, row: r)
         }
-        drawText("Press <RETURN>", col: 13, row: 31)
+        drawPress(session, "Press", row: 31)
     }
 
     private func renderRecords(_ session: Session) {
@@ -250,7 +260,7 @@ public final class BBCRenderer {
                 drawText("\(i + 1)   -------------   ------", col: 6, row: row)
             }
         }
-        drawText("Press <RETURN>", col: 13, row: 31)
+        drawPress(session, "Press", row: 31)
     }
 
     private func renderNameEntry(_ session: Session) {
@@ -263,6 +273,10 @@ public final class BBCRenderer {
         let shown = (session.enteredName + cursor).prefix(13)
         drawText(String(shown), col: 13, row: 15)
         drawText("-------------", col: 13, row: 16)
+        if let pad = session.padNames {
+            drawText("Up/Down letter, \(pad.confirm) next", col: 6, row: 20)
+            drawText("\(pad.back) rub out, \(pad.start) done", col: 6, row: 21)
+        }
         drawText("Press <RETURN>", col: 13, row: 31)
     }
 
@@ -294,7 +308,7 @@ public final class BBCRenderer {
         }
 
         drawRuleRow(29)
-        drawText("Press <RETURN>", col: 13, row: 31)
+        drawPress(session, "Press", row: 31)
     }
 
     private func renderCombat(_ session: Session) {

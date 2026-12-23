@@ -72,6 +72,44 @@ final class Input {
         return controllerMonitor.controller
     }
 
+    var padNames: PadNames? {
+        guard let gp = currentController()?.extendedGamepad else { return nil }
+        return gp is GCDualSenseGamepad || gp is GCDualShockGamepad ? .playStation : .xbox
+    }
+
+    private var padHeld: [PadPress: Double] = [:]
+    private var holdingFire = false
+
+    /// The controller's new presses, for the title, the menus and pausing. Up and down repeat while held.
+    func padPresses(dt: Double) -> [PadPress] { padPresses(currentController()?.extendedGamepad, dt: dt) }
+
+    func padPresses(_ pad: GCExtendedGamepad?, dt: Double) -> [PadPress] {
+        guard let gp = pad else { padHeld.removeAll(); return [] }
+        let x = gp.leftThumbstick.xAxis.value, y = gp.leftThumbstick.yAxis.value
+        let now: [(PadPress, Bool)] = [
+            (.confirm, gp.buttonA.isPressed), (.start, gp.buttonMenu.isPressed || gp.buttonOptions?.isPressed == true),
+            (.back, gp.buttonB.isPressed), (.help, gp.buttonX.isPressed), (.scores, gp.buttonY.isPressed),
+            (.up, gp.dpad.up.isPressed || y > 0.6), (.down, gp.dpad.down.isPressed || y < -0.6),
+            (.left, gp.dpad.left.isPressed || x < -0.6), (.right, gp.dpad.right.isPressed || x > 0.6)
+        ]
+        var out: [PadPress] = []
+        for (press, on) in now {
+            guard on else { padHeld[press] = nil; continue }
+            if let held = padHeld[press] {
+                var t = held + dt
+                if t >= 0.45, press == .up || press == .down { out.append(press); t -= 0.10 }
+                padHeld[press] = t
+            } else {
+                out.append(press)
+                padHeld[press] = 0
+            }
+        }
+        return out
+    }
+
+    /// The button that began or resumed the game has to be let go before it fires
+    func waitForFireRelease() { holdingFire = true }
+
     func poll(keyPresses: [UInt16], rotDamperNow: Bool, velDamperNow: Bool) -> GameControls {
         var c = GameControls()
 
@@ -104,7 +142,9 @@ final class Input {
             if gp.rightTrigger.value > 0.25 || ly > 0.25 || gp.dpad.up.isPressed { c.thrust = 1 }
             else if gp.leftTrigger.value > 0.25 || ly < -0.25 || gp.dpad.down.isPressed { c.thrust = -1 }
 
-            if gp.rightShoulder.isPressed || gp.buttonA.isPressed { c.fire = true }
+            let trigger = gp.rightShoulder.isPressed || gp.buttonA.isPressed
+            if !trigger { holdingFire = false }
+            if trigger && !holdingFire { c.fire = true }
 
             var btnMask: UInt32 = 0
             func bit(_ on: Bool?, _ i: Int) { if on == true { btnMask |= (1 << UInt32(i)) } }
