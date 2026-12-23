@@ -164,8 +164,8 @@ enum Snapshot {
 }
 
 /// Draws the `1024×1024` macOS App Icon (`StarshipCommandApp --icon <file.png>`):
-/// Deep-space nebula, translucent cyan tactical scanner rings, twin plasma torpedoes,
-/// and a sleek Hi-Res 3D-shaded twin-nacelle Acornsoft flagship (no red bottom bar).
+/// Deep-space nebula, translucent cyan tactical scanner rings,
+/// and the first starship over the title's planet (no red bottom bar).
 enum IconRenderer {
     private static func col(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1.0) -> CGColor {
         CGColor(srgbRed: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: a)
@@ -174,30 +174,6 @@ enum IconRenderer {
     private static func radial(_ ctx: CGContext, _ cs: CGColorSpace, _ colors: [CGColor], _ locs: [CGFloat], _ c: CGPoint, _ r: CGFloat) {
         if let g = CGGradient(colorsSpace: cs, colors: colors as CFArray, locations: locs) {
             ctx.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: r, options: [])
-        }
-    }
-
-    private static func poly(_ ctx: CGContext, _ pts: [CGPoint], fill: CGColor? = nil, stroke: CGColor? = nil, lineWidth: CGFloat = 0) {
-        guard let first = pts.first else { return }
-        ctx.beginPath()
-        ctx.move(to: first)
-        for p in pts.dropFirst() { ctx.addLine(to: p) }
-        ctx.closePath()
-        if let fill {
-            ctx.setFillColor(fill)
-            if let stroke, lineWidth > 0 {
-                ctx.setStrokeColor(stroke)
-                ctx.setLineWidth(lineWidth)
-                ctx.setLineJoin(.round)
-                ctx.drawPath(using: .fillStroke)
-            } else {
-                ctx.fillPath()
-            }
-        } else if let stroke, lineWidth > 0 {
-            ctx.setStrokeColor(stroke)
-            ctx.setLineWidth(lineWidth)
-            ctx.setLineJoin(.round)
-            ctx.strokePath()
         }
     }
 
@@ -269,118 +245,25 @@ enum IconRenderer {
             }
             ctx.strokePath()
 
-            // 3. Twin luminous cyan plasma torpedo bolts streaking upward ahead of wings
-            for side in [-1.0 as CGFloat, 1.0] {
-                let bx = c.x + side * 144
-                let by0 = c.y + 112
-                let by1 = c.y + 266
-                radial(ctx, cs, [col(160, 248, 255, 0.85), col(50, 195, 255, 0.30), col(20, 120, 255, 0.0)], [0.0, 0.45, 1.0],
-                       CGPoint(x: bx, y: by1 - 24), 68)
-                ctx.setLineCap(.round)
-                ctx.setStrokeColor(col(70, 215, 255, 0.65))
-                ctx.setLineWidth(20)
-                ctx.move(to: CGPoint(x: bx, y: by0)); ctx.addLine(to: CGPoint(x: bx, y: by1)); ctx.strokePath()
-                ctx.setStrokeColor(col(236, 254, 255))
-                ctx.setLineWidth(8)
-                ctx.move(to: CGPoint(x: bx, y: by0 + 18)); ctx.addLine(to: CGPoint(x: bx, y: by1)); ctx.strokePath()
-            }
+            // 3. The title's planet, rising into the foot of the icon (this context has y upwards)
+            let across: CGFloat = 1120, share: CGFloat = 0.27
+            let globe = Planet.shared.picture(side: Int(across) * 2, share: Double(share), turn: 0.004)
+            ctx.interpolationQuality = .high
+            ctx.draw(globe, in: CGRect(x: c.x - across / 2, y: rect.minY, width: across, height: across * share))
 
-            // 4. Hi-Res 3D-Shaded Twin-Nacelle Acornsoft Flagship (pointing straight up)
-            ctx.saveGState()
-            ctx.translateBy(x: c.x, y: c.y - 14)
-
-            // Twin aft engine plumes
-            for side in [-1.0 as CGFloat, 1.0] {
-                let px = side * 144
-                radial(ctx, cs, [col(165, 248, 255, 0.90), col(42, 182, 255, 0.45), col(20, 100, 255, 0.0)], [0.0, 0.42, 1.0],
-                       CGPoint(x: px, y: -148), 64)
-                poly(ctx, [CGPoint(x: px - 22, y: -124), CGPoint(x: px + 22, y: -124), CGPoint(x: px, y: -252)],
-                     fill: col(68, 215, 255, 0.72))
-                poly(ctx, [CGPoint(x: px - 11, y: -124), CGPoint(x: px + 11, y: -124), CGPoint(x: px, y: -206)],
-                     fill: col(236, 254, 255, 0.96))
-            }
-
-            // Soft hull drop shadow
-            ctx.saveGState()
-            ctx.setShadow(offset: CGSize(width: 0, height: -14), blur: 28, color: col(0, 0, 0, 0.72))
-
-            // Swept metallic wing bridge connecting nacelles to central hull
-            poly(ctx, [
-                CGPoint(x: -146, y: 12), CGPoint(x: -44, y: 56),
-                CGPoint(x: 44, y: 56), CGPoint(x: 146, y: 12),
-                CGPoint(x: 146, y: -56), CGPoint(x: 44, y: -44),
-                CGPoint(x: -44, y: -44), CGPoint(x: -146, y: -56),
-            ], fill: col(128, 146, 174), stroke: col(32, 46, 72), lineWidth: 3)
-
-            // Left/Right lit wing facets
-            poly(ctx, [CGPoint(x: -146, y: 12), CGPoint(x: -44, y: 56), CGPoint(x: -44, y: -16), CGPoint(x: -146, y: -24)],
-                 fill: col(196, 210, 232))
-            poly(ctx, [CGPoint(x: 146, y: 12), CGPoint(x: 44, y: 56), CGPoint(x: 44, y: -16), CGPoint(x: 146, y: -24)],
-                 fill: col(152, 170, 198))
-
-            // Twin cylindrical side engine nacelles + forward cannon barrels
-            for side in [-1.0 as CGFloat, 1.0] {
-                let nx = side * 144
-                // Forward laser cannon barrel
-                ctx.setFillColor(col(170, 188, 214))
-                ctx.fill(CGRect(x: nx - 10, y: 92, width: 20, height: 54))
-                ctx.setFillColor(col(232, 244, 255))
-                ctx.fill(CGRect(x: nx - 4, y: 94, width: 6, height: 52))
-
-                // Nacelle body
-                let nr = CGRect(x: nx - 34, y: -130, width: 68, height: 226)
-                let np = CGPath(roundedRect: nr, cornerWidth: 22, cornerHeight: 22, transform: nil)
+            // 4. The first starship and the green fire of its engine
+            let ship = CGPoint(x: c.x, y: c.y + 22), span: CGFloat = 640, px = span / Art.shipSpan
+            let tail = CGPoint(x: ship.x, y: ship.y - 7.9 * px)
+            for (r, stretch, top) in [(46, 2.3, col(110, 255, 130, 0.75)), (24, 2.6, col(238, 255, 234, 0.98))] as [(CGFloat, CGFloat, CGColor)] {
                 ctx.saveGState()
-                ctx.addPath(np); ctx.clip()
-                if let ng = CGGradient(
-                    colorsSpace: cs,
-                    colors: [col(110, 130, 160), col(236, 244, 255), col(168, 186, 214), col(76, 94, 126)] as CFArray,
-                    locations: [0.0, 0.34, 0.68, 1.0]
-                ) {
-                    ctx.drawLinearGradient(ng, start: CGPoint(x: nr.minX, y: 0), end: CGPoint(x: nr.maxX, y: 0), options: [])
-                }
-                // Glowing cyan nacelle intake ring near top
-                ctx.setFillColor(col(65, 224, 255))
-                ctx.fill(CGRect(x: nr.minX, y: nr.maxY - 34, width: nr.width, height: 14))
-                // Metallic collar ring
-                ctx.setFillColor(col(48, 62, 88))
-                ctx.fill(CGRect(x: nr.minX, y: nr.minY + 26, width: nr.width, height: 12))
+                ctx.translateBy(x: tail.x, y: tail.y)
+                ctx.scaleBy(x: 1, y: stretch)
+                radial(ctx, cs, [top, col(40, 210, 80, 0)], [0, 1], .zero, r)
                 ctx.restoreGState()
             }
-
-            // Central sleek delta command fuselage
-            let hullL = [CGPoint(x: 0, y: 240), CGPoint(x: -64, y: 54), CGPoint(x: -74, y: -102), CGPoint(x: 0, y: -138)]
-            let hullR = [CGPoint(x: 0, y: 240), CGPoint(x:  64, y: 54), CGPoint(x:  74, y: -102), CGPoint(x: 0, y: -138)]
-            poly(ctx, hullL, fill: col(234, 242, 255))
-            poly(ctx, hullR, fill: col(162, 180, 208))
-
-            // Raised central cockpit spine
-            poly(ctx, [CGPoint(x: 0, y: 178), CGPoint(x: -36, y: 42), CGPoint(x: -30, y: -90), CGPoint(x: 0, y: -112)],
-                 fill: col(250, 252, 255))
-            poly(ctx, [CGPoint(x: 0, y: 178), CGPoint(x:  36, y: 42), CGPoint(x:  30, y: -90), CGPoint(x: 0, y: -112)],
-                 fill: col(186, 202, 228))
-            ctx.restoreGState()
-
-            // Glowing cyan bridge dome / reactor core
-            radial(ctx, cs, [col(130, 248, 255, 0.85), col(42, 198, 255, 0.25), col(20, 120, 255, 0.0)], [0.0, 0.5, 1.0],
-                   CGPoint(x: 0, y: 18), 54)
-            let coreRect = CGRect(x: -24, y: -16, width: 48, height: 68)
             ctx.saveGState()
-            ctx.addPath(CGPath(roundedRect: coreRect, cornerWidth: 24, cornerHeight: 24, transform: nil))
-            ctx.clip()
-            radial(ctx, cs, [col(240, 254, 255), col(88, 228, 255), col(18, 118, 210)], [0.0, 0.55, 1.0],
-                   CGPoint(x: -6, y: 28), 44)
-            ctx.restoreGState()
-            ctx.setStrokeColor(col(210, 248, 255, 0.85))
-            ctx.setLineWidth(3)
-            ctx.stroke(CGRect(x: -24, y: -16, width: 48, height: 68))
-
-            // Subtle cobalt hull stripe accents
-            poly(ctx, [CGPoint(x: -44, y: -38), CGPoint(x: -14, y: -62), CGPoint(x: -14, y: -102), CGPoint(x: -48, y: -88)],
-                 fill: col(46, 138, 232))
-            poly(ctx, [CGPoint(x:  44, y: -38), CGPoint(x:  14, y: -62), CGPoint(x:  14, y: -102), CGPoint(x:  48, y: -88)],
-                 fill: col(32, 98, 186))
-
+            ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 26, color: col(0, 0, 0, 0.6))
+            ctx.draw(Art.titleShip, in: CGRect(x: ship.x - span / 2, y: ship.y - span / 2, width: span, height: span))
             ctx.restoreGState()
         }
     }
