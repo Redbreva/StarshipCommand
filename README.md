@@ -38,7 +38,7 @@ Both downloads are on the [Releases](../../releases) page (requires macOS 14 or 
 
 - **Two Display Modes (`F12`)**:
   - **BBC Mode 4 (default)**: faithful `320 × 256` monochrome display upscaled to `1024 × 768` with CRT scanlines and **Classic / Green / Amber** phosphor (`O`), spinning 128-star Frontiers globe, 13-ship debriefing header, and animated scanner static.
-  - **Hi-Res Tactical Bridge**: `768 × 768` space viewport with metallic starships, glowing thruster/RCS plumes, cyan shield aura, color-coded vector alien hulls, and a `256 × 768` Bridge Console.
+  - **Hi-Res Tactical Bridge**: `768 × 768` space viewport with the eleven starships and six attackers rendered from 3D models (attackers turn through 64 pictures under a light that stays put), engine plumes, turning jets, a shield bubble, and a `256 × 768` Bridge Console. The title shows the first starship over a turning planet with clouds, an atmosphere and town lights on its night side.
 - **All 2022 Edition Content**:
   - **11 playable starship designs** (up from 8 in 1983), cycling each command.
   - **6 alien ship designs** (up from 2), expanded from 5-angle arc definitions to 32 orientations (`(0,1)`, `(2,3)`, `(4,5)` pairs) with 8 AI behaviours, cloaking, cluster torpedoes, and Command 1–13+ progression (including the gentle Command 1–2 enemy speed ramp).
@@ -74,8 +74,11 @@ Everything builds outside iCloud Drive in `~/Developer/Builds/StarshipCommand/` 
 | Path | What |
 |---|---|
 | `Sources/StarshipCommandCore/` | Pure Swift core: `Math6502.swift`, `ShipData.swift`, `EnemyData.swift`, `StarshipSim.swift`, `EnemyAI.swift`, `AwardsAndText.swift`, `BBCRenderer.swift`, `BBCFont.swift`, `SoundSynth.swift`, `Session.swift`, `Trace.swift` |
-| `Sources/StarshipCommandApp/` | Native macOS host: `main.swift`, `Screen.swift`, `HiResView.swift`, `Painter.swift`, `Input.swift`, `Audio.swift`, `Snapshot.swift` |
+| `Sources/StarshipCommandApp/` | Native macOS host: `main.swift`, `Screen.swift`, `HiResView.swift`, `Art.swift` (the rendered pictures and the turning planet), `Painter.swift`, `Input.swift`, `Audio.swift`, `Snapshot.swift` |
 | `Tests/StarshipCommandCoreTests/` | Unit tests covering sprites, 32-angle expansion, math, bonus quirk, awards, AI, audio, and trace |
+| `Sources/StarshipCommandApp/Resources/` | The rendered starships, attackers and planet maps |
+| `Blender/` | `Starships.blend`: the eleven starships, the six attackers and the title's planet, ready to edit |
+| `tools/ship_art/` | The scripts that built those models; `render.sh` renders the game's pictures from the Blender file |
 | `assets/` | App icon (`AppIcon.png`) |
 | `docs/` | 1024-px gallery screenshots and `guide/` (`StarshipCommand_UserGuide.md`, `build_guide.py`) |
 | `run_tests.sh`, `bundle_app.sh`, `package_release.sh` | Test runner, `.app` bundler, and release packager |

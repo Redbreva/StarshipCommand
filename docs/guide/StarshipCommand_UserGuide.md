@@ -52,23 +52,23 @@ At debriefing, Star-Fleet adds a secret random bonus to your command score: **80
 The window keeps a fixed **4:3 picture** above the clickable **12-key red BBC function-key strip**. Active toggles and **Hi-Res (F12)** light up in blue; unavailable keys dim automatically.
 
 - **BBC Mode 4 (F12 off, default):** Authentic 320 × 256 monochrome screen upscaled with CRT scanlines and **Classic / Green / Amber** phosphor (**O**).
-- **Hi-Res Tactical Bridge (F12 on):** 768 × 768 deep-space viewport paired with a 256 × 768 Bridge Instrument Console.
+- **Hi-Res Tactical Bridge (F12 on):** 768 × 768 deep-space viewport, with starships and raiders rendered from 3D models, paired with a 256 × 768 Bridge Instrument Console.
 
 ## Function Keys
 
 | Key | Button | Action |
 |---|---|---|
 | F1 | PLAY / RESUME | Launch command or resume combat |
-| F2 | SHIELDS | Cycle AUTO / ON / OFF in combat |
-| F3 | ROT DAMP | Toggle rotation dampers (ON by default) |
-| F4 | VEL DAMP | Toggle velocity dampers |
-| F5 | RECORDS | Open Top-8 Star-Fleet Records |
-| F6 | CONTROLS | Open Controls reference |
-| F7 | SOUND | Toggle sound effects (ON / OFF) |
-| F8 | CONTROL | Switch KEYS / JOY (controller) |
-| F9 | PAUSE | Pause / resume combat |
+| F2 | PAUSE | Pause / resume combat |
+| F3 | SOUND | Toggle sound effects (ON / OFF) |
+| F4 | SHIELDS | Cycle AUTO / ON / OFF in combat |
+| F5 | HI-SCORES | Open Top-8 Star-Fleet Records |
+| F6 | HELP | Show the list of keys |
+| F7 | ROT DAMP | Toggle rotation dampers (ON by default) |
+| F8 | FLY WITH | Choose KEYBOARD or JOYSTICK (controller) |
+| F9 | VEL DAMP | Toggle velocity dampers |
 | F10 | FULL SCRN | Toggle full screen (⌘⌃F) |
-| F11 | TIMING | Toggle 30 FPS (BBC classic) / 60 FPS |
+| F11 | TITLE | Back to the title screen |
 | F12 | DISPLAY | Toggle BBC Mode 4 / Hi-Res |
 
 # Controls & Game Controllers
@@ -82,15 +82,15 @@ The window keeps a fixed **4:3 picture** above the clickable **12-key red BBC fu
 | Fire 4-Round Torpedo Burst | **Return**, **N**, or **Space** |
 | Launch Escape Capsule (Port / Starboard) | **F** / **G** |
 | Shields ON / Scanners ON / Auto-Changeover | **B** / **V** / **C** |
-| Rotation Dampers ON / OFF | **1** / **2** (or **F3**) |
-| Velocity Dampers ON / OFF | **3** / **4** (or **F4**) |
-| Pause / Resume | **P** (or **F9**), **Space** to resume |
+| Rotation Dampers ON / OFF | **1** / **2** (or **F7**) |
+| Velocity Dampers ON / OFF | **3** / **4** (or **F9**) |
+| Pause / Resume | **P** (or **F2**), **Space** to resume |
 | Phosphor Colour (BBC Mode 4) | **O** |
 | Return to Frontiers Title | **Esc** |
 
 ## Xbox and PlayStation Controllers
 
-Switch **F8** (or Combat Prep **9**) to **JOY**. If a controller disconnects mid-combat, keyboard control remains active immediately.
+Switch **F8** FLY WITH (or Combat Prep **9**) to **JOYSTICK**. If a controller disconnects mid-combat, keyboard control remains active immediately.
 
 - **Left stick / D-pad:** Steer and thrust
 - **RT / R2 and LT / L2:** Main thrust and retro brakes
@@ -101,8 +101,8 @@ Switch **F8** (or Combat Prep **9**) to **JOY**. If a controller disconnects mid
 # Display, Audio & Saves
 
 - **Display Modes (F12):** Toggle live between **BBC Mode 4** (with Classic, Green, and Amber phosphor options via **O**) and the **Hi-Res Tactical Bridge**.
-- **Timing (F11):** Switch between authentic **30 fps** and smooth **60 fps**.
-- **Audio & Haptics:** Stereo sound effects (**F7**) and controller rumble feedback on impacts and launches.
+- **Timing (T):** Switch between authentic **30 fps** and smooth **60 fps**.
+- **Audio & Haptics:** Stereo sound effects (**F3**) and controller rumble feedback on impacts and launches.
 - **High Scores:** Top-8 Star-Fleet Records are saved automatically in `~/Library/Application Support/StarshipCommand/records.json`.
 
 # Credits

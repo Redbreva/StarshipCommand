@@ -16,7 +16,8 @@
 | `C` | Auto-Changeover ON (shields activate automatically when enemies enter the main screen) |
 | `1` / `2` | Rotation dampers ON / OFF (ON by default and remembered between games) |
 | `3` / `4` | Velocity dampers ON / OFF |
-| `P` | Pause (`Space` or `F1` resumes) |
+| `P` or `F2` | Pause (`Space` or `F1` also resumes) |
+| `T` | BBC timing (30.5 frames a second) or a smooth 60 |
 | `O` | Cycle BBC phosphor colour (Classic / Green / Amber) |
 | `Esc` | Return to Frontiers title screen (or close overlay page) |
 
@@ -29,21 +30,21 @@ Press the key (hold `fn` if macOS is set to media keys), or click its button on 
 | Key | Button | Action |
 |---|---|---|
 | `F1` | PLAY / RESUME | Launch next command / Resume from pause (blue `PLAYING` in combat) |
-| `F2` | SHIELDS | Cycle Shields (`AUTO` / `ON` / `OFF`) during combat |
-| `F3` | ROT DAMP | Toggle Rotation Dampers (`ON` / `OFF`) |
-| `F4` | VEL DAMP | Toggle Velocity Dampers (`ON` / `OFF`) |
-| `F5` | RECORDS | Open / close Star-Fleet Records (Top 8 commanders) |
-| `F6` | CONTROLS | Open / close Controls briefing |
-| `F7` | SOUND | Toggle sound effects (`ON` / `OFF`) |
-| `F8` | CONTROL | Switch between Keyboard (`KEYS`) and Controller (`JOY`) |
-| `F9` | PAUSE | Pause / resume combat |
+| `F2` | PAUSE | Pause / resume combat |
+| `F3` | SOUND | Toggle sound effects (`ON` / `OFF`) |
+| `F4` | SHIELDS | Cycle Shields (`AUTO` / `ON` / `OFF`) during combat |
+| `F5` | HI-SCORES | Open / close Star-Fleet Records (Top 8 commanders) |
+| `F6` | HELP | Open / close the list of keys (`KEY LIST`) |
+| `F7` | ROT DAMP | Toggle Rotation Dampers (`ON` / `OFF`) |
+| `F8` | FLY WITH | Choose what you fly with: `KEYBOARD` or `JOYSTICK` (a controller) |
+| `F9` | VEL DAMP | Toggle Velocity Dampers (`ON` / `OFF`) |
 | `F10` | FULL SCRN | Toggle full screen |
-| `F11` | TIMING | Toggle BBC authentic `30 FPS` (30.5 Hz) or smooth `60 FPS` |
+| `F11` | TITLE | Back to the title screen |
 | `F12` | DISPLAY | Switch between **BBC Mode 4** (`BBC MODE`) and **Hi-Res** (`HI-RES`, blue) |
 
 ## Xbox and PlayStation Controllers
 
-Connect a controller by Bluetooth or USB and switch `F8` (or Combat Prep `9`) to `JOY`.
+Connect a controller by Bluetooth or USB and switch `F8` FLY WITH (or Combat Prep `9`) to `JOYSTICK`.
 
 | Control | Action |
 |---|---|

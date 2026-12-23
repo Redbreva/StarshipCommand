@@ -130,6 +130,28 @@ struct Painter {
         return y
     }
 
+    /// A smooth picture centred on a point, turned clockwise
+    func picture(_ img: CGImage, at c: CGPoint, width: CGFloat, turned: CGFloat = 0) {
+        ctx.saveGState()
+        ctx.interpolationQuality = .high
+        ctx.translateBy(x: c.x, y: c.y)
+        if turned != 0 { ctx.rotate(by: turned) }
+        ctx.scaleBy(x: 1, y: -1)
+        let h = width * CGFloat(img.height) / CGFloat(img.width)
+        ctx.draw(img, in: CGRect(x: -width / 2, y: -h / 2, width: width, height: h))
+        ctx.restoreGState()
+    }
+
+    /// A soft spot of light
+    func glow(_ c: CGPoint, _ r: CGFloat, _ stops: [(CGFloat, CGColor)], stretch: CGFloat = 1) {
+        guard r > 0, let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: stops.map { $0.1 } as CFArray, locations: stops.map { $0.0 }) else { return }
+        ctx.saveGState()
+        ctx.translateBy(x: c.x, y: c.y)
+        ctx.scaleBy(x: 1, y: stretch)
+        ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: r, options: [])
+        ctx.restoreGState()
+    }
+
     func image(_ img: CGImage, in r: CGRect) {
         ctx.saveGState()
         ctx.interpolationQuality = .none

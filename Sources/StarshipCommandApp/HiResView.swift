@@ -55,34 +55,32 @@ enum HiResView {
     private static func drawFrontiersTitle(_ p: Painter, _ g: CGRect, _ s: CGFloat, _ session: Session) {
         drawBackdropStars(p, g, s)
 
-        // Glowing 128-star spinning globe
-        for (i, star) in session.frontierStars.enumerated() {
-            let sx = g.minX + (CGFloat(star.xPix) + 32.0) * 3.2 * s
-            let sy = g.minY + CGFloat(star.yPix &+ 48) * 3.0 * s
-            let glow = i % 4 == 0
-            if glow {
-                p.circleFilled(CGPoint(x: sx, y: sy), 3.2 * s, Painter.color(70, 180, 255, 0.28))
-            }
-            p.circleFilled(CGPoint(x: sx, y: sy), (glow ? 1.8 : 1.2) * s, Painter.color(220, 240, 255))
-        }
-
+        // The planet, turning under the ship: its lower part is behind the key strip
         let cx = g.midX
+        let across = 700 * s * CGFloat(1 + Planet.air), top = g.minY + 740 * s - across / 2, share = (g.maxY - top) / across
+        let dots = min(across * abs(p.ctx.convertToDeviceSpace(CGSize(width: 1, height: 1)).width), 1600)
+        let globe = Planet.shared.picture(side: Int(dots), share: Double(share), turn: session.renderTime / 240)
+        p.picture(globe, at: CGPoint(x: cx, y: (top + g.maxY) / 2), width: across)
+
         p.text(CGPoint(x: cx, y: g.minY + 34 * s), .centerTop, "ACORNSOFT  ·  2022 EDITION", 13 * s, Painter.color(235, 90, 80))
         p.text(CGPoint(x: cx, y: g.minY + 60 * s), .centerTop, "STARSHIP COMMAND", 40 * s, Painter.color(255, 225, 90))
         p.line(CGPoint(x: cx - 260 * s, y: g.minY + 112 * s), CGPoint(x: cx + 260 * s, y: g.minY + 112 * s), 1.5 * s, Painter.color(70, 140, 210, 0.7))
 
-        let card = CGRect(x: cx - 350 * s, y: g.minY + 132 * s, width: 700 * s, height: 118 * s)
-        p.rectFilled(card, Painter.premultiplied(10, 16, 30, 200), radius: 8 * s)
-        p.rectStroke(card, 1.5 * s, Painter.color(65, 115, 180, 0.65), radius: 8 * s)
         let story = "The frontiers of space are frequently penetrated by hostile alien ships. These are tackled by battle starships, the command of which is given to deserving captains from the Star-Fleet."
-        _ = p.wrappedText(story, in: card.insetBy(dx: 24 * s, dy: 18 * s), size: 15 * s, lineHeight: 24 * s, color: Painter.color(220, 230, 248), align: .centerTop)
+        _ = p.wrappedText(story, in: CGRect(x: cx - 326 * s, y: g.minY + 128 * s, width: 652 * s, height: 82 * s), size: 14.5 * s, lineHeight: 23 * s, color: Painter.color(220, 230, 248), align: .centerTop)
 
-        // Showcase flagship emblem
-        let ship = ShipData.ship(forType: 0)
-        drawHiResStarship(p, ship: ship, center: CGPoint(x: cx, y: g.minY + 510 * s), pixelScale: 4.5 * s, velHigh: 3, rotRate: 0, shieldsOn: false)
+        // The first starship of the fleet, in the planet's sunlight
+        let ship = CGPoint(x: cx, y: g.minY + 324 * s), px = 235 * s / Art.shipSpan
+        drawPlumes(p, type: 0, center: ship, px: px, speed: 1.6, time: session.renderTime)
+        p.picture(Art.titleShip, at: ship, width: 235 * s)
 
-        p.text(CGPoint(x: cx, y: g.minY + 662 * s), .centerTop, "PRESS RETURN OR F1 TO BEGIN YOUR FIRST COMMAND", 17 * s, Painter.color(255, 240, 140))
-        p.text(CGPoint(x: cx, y: g.minY + 712 * s), .centerTop, "2022 EDITION BY TOBYLOBSTER  ·  MACOS NATIVE EDITION", 12 * s, Painter.color(140, 165, 205))
+        p.ctx.saveGState()
+        p.ctx.setShadow(offset: .zero, blur: 9 * s, color: Painter.color(0, 4, 14))
+        for _ in 0..<2 {
+            p.text(CGPoint(x: cx, y: g.minY + 662 * s), .centerTop, "PRESS RETURN OR F1 TO BEGIN YOUR FIRST COMMAND", 17 * s, Painter.color(255, 240, 140))
+            p.text(CGPoint(x: cx, y: g.minY + 712 * s), .centerTop, "2022 EDITION BY TOBYLOBSTER  ·  MACOS NATIVE EDITION", 12 * s, Painter.color(170, 192, 228))
+        }
+        p.ctx.restoreGState()
     }
 
     // MARK: - Combat Preparation
@@ -95,8 +93,8 @@ enum HiResView {
 
         let sim = session.sim
         let rows: [(String, String, String, Bool)] = [
-            ("F0 / F6", "VIEW STARSHIP CONTROLS", "BRIEFING", false),
-            ("F1 / F5", "VIEW STAR-FLEET RECORDS", "HALL OF FAME", false),
+            ("0 / F6", "VIEW STARSHIP CONTROLS", "BRIEFING", false),
+            ("1 / F5", "VIEW STAR-FLEET RECORDS", "HALL OF FAME", false),
             ("2 / 3", "SOUND EFFECTS", session.soundEnabled ? "ENABLED" : "DISABLED", session.soundEnabled),
             ("4 / 5", "STARSHIP TORPEDOES", sim.starshipLargeTorpedoes ? "LARGE" : "SMALL", sim.starshipLargeTorpedoes),
             ("6 / 7", "ENEMY TORPEDOES", sim.enemyLargeTorpedoes ? "LARGE" : "SMALL", sim.enemyLargeTorpedoes),
@@ -144,12 +142,13 @@ enum HiResView {
                 ("F  /  G", "Launch Escape Capsule (Port / Starboard)")
             ]),
             ("SYSTEMS & DAMPERS", [
-                ("B", "Shields ON / Scanners OFF (4x Armor)"),
+                ("B  (F4 cycles)", "Shields ON / Scanners OFF (4x Armour)"),
                 ("V", "Scanners ON / Shields OFF"),
                 ("C", "Auto-Changeover (Shields on Contact)"),
-                ("1 / 2  (or F3)", "Rotation Dampers ON / OFF"),
-                ("3 / 4  (or F4)", "Velocity Dampers ON / OFF"),
-                ("P / SPACE", "Pause / Resume Combat")
+                ("1 / 2  (or F7)", "Rotation Dampers ON / OFF"),
+                ("3 / 4  (or F9)", "Velocity Dampers ON / OFF"),
+                ("P / F2", "Pause / Resume Combat"),
+                ("T  /  O", "30 or 60 Frames a Second  /  BBC Screen Colour")
             ]),
             ("CONTROLLER (XBOX / PLAYSTATION)", [
                 ("LEFT STICK / D-PAD", "Rotate & Thrust / Brake"),
@@ -160,9 +159,9 @@ enum HiResView {
             ])
         ]
 
-        var y = g.minY + 96 * s
+        var y = g.minY + 90 * s
         for (heading, rows) in groups {
-            let h = CGFloat(rows.count) * 26 * s + 44 * s
+            let h = CGFloat(rows.count) * 24 * s + 42 * s
             let card = CGRect(x: cx - 370 * s, y: y, width: 740 * s, height: h)
             p.rectFilled(card, Painter.color(14, 21, 38, 0.92), radius: 8 * s)
             p.rectStroke(card, 1.2 * s, Painter.color(55, 95, 160, 0.65), radius: 8 * s)
@@ -172,12 +171,12 @@ enum HiResView {
             for (k, desc) in rows {
                 p.text(CGPoint(x: card.minX + 20 * s, y: ry), .leftTop, k, 13 * s, Painter.color(255, 228, 120))
                 p.text(CGPoint(x: card.minX + 250 * s, y: ry), .leftTop, desc, 13 * s, Painter.color(225, 232, 248))
-                ry += 26 * s
+                ry += 24 * s
             }
-            y += h + 16 * s
+            y += h + 10 * s
         }
 
-        p.text(CGPoint(x: cx, y: g.minY + 712 * s), .centerTop, "PRESS RETURN OR ESC TO RETURN", 14 * s, Painter.color(170, 205, 245))
+        p.text(CGPoint(x: cx, y: g.minY + 700 * s), .centerTop, "PRESS RETURN OR ESC TO RETURN", 14 * s, Painter.color(170, 205, 245))
     }
 
     private static func drawRecords(_ p: Painter, _ g: CGRect, _ s: CGFloat, _ session: Session) {
@@ -252,7 +251,7 @@ enum HiResView {
         p.rectStroke(ribbon, 1 * s, Painter.color(70, 120, 190, 0.6), radius: 8 * s)
         for i in 0..<11 {
             let sx = ribbon.minX + 52 * s + CGFloat(i) * ((ribbon.width - 104 * s) / 10.0)
-            drawHiResStarship(p, ship: ship, center: CGPoint(x: sx, y: ribbon.midY), pixelScale: 1.8 * s, velHigh: 0, rotRate: 0, shieldsOn: false)
+            drawHiResStarship(p, center: CGPoint(x: sx, y: ribbon.midY), pixelScale: 1.8 * s, type: d.starshipType)
         }
 
         let cx = g.midX
@@ -312,10 +311,10 @@ enum HiResView {
         }
 
         // 2. Starship or Starship Explosion
-        let ship = ShipData.ship(forType: sim.starshipType)
         if !sim.starshipHasExploded {
             let rotRate = Int(sim.rotation) - 0x80
-            drawHiResStarship(p, ship: ship, center: center, pixelScale: 3.0 * s, velHigh: Int(sim.velHigh), rotRate: rotRate, shieldsOn: sim.shieldsActive)
+            let speed = CGFloat(sim.velHigh) + CGFloat(sim.velLow) / 256
+            drawHiResStarship(p, center: center, pixelScale: 3.0 * s, type: sim.starshipType, speed: speed, rotRate: rotRate, shieldsOn: sim.shieldsActive, time: session.renderTime)
         } else {
             drawHiResStarshipExplosion(p, vp: vp, s: s, sim: sim)
         }
@@ -386,99 +385,58 @@ enum HiResView {
         drawBridgeConsole(p, console: console, s: s, session: session)
     }
 
+    /// A starship, always pointing up: in this game the universe turns round it. `pixelScale` is a BBC sprite pixel.
     private static func drawHiResStarship(
-        _ p: Painter,
-        ship: StarshipDesign,
-        center: CGPoint,
-        pixelScale px: CGFloat,
-        velHigh: Int,
-        rotRate: Int,
-        shieldsOn: Bool
+        _ p: Painter, center: CGPoint, pixelScale px: CGFloat, type: Int,
+        speed: CGFloat = 0, rotRate: Int = 0, shieldsOn: Bool = false, time: Double = 0
     ) {
-        let topLeft = CGPoint(x: center.x - 8 * px, y: center.y - 8 * px)
+        // The sprite's middle column is half a pixel left of the middle of the screen
+        let c = CGPoint(x: center.x - 0.5 * px, y: center.y)
+        if speed > 0 { drawPlumes(p, type: type, center: c, px: px, speed: speed, time: time) }
 
-        // Engine thruster plumes when moving
-        if velHigh > 0 {
-            let flameLen = CGFloat(velHigh) * 4.5 * px * 0.35 + 4 * px * 0.35
-            for ox in [-3.5, 3.5] {
-                let fx = center.x + ox * px
-                let fy = topLeft.y + 15.5 * px
-                p.line(CGPoint(x: fx, y: fy), CGPoint(x: fx, y: fy + flameLen), px * 1.4, Painter.color(60, 180, 255, 0.55), cap: .round)
-                p.line(CGPoint(x: fx, y: fy), CGPoint(x: fx, y: fy + flameLen * 0.6), px * 0.7, Painter.color(220, 245, 255), cap: .round)
-            }
-        }
-
-        // RCS yaw jets when rotating
+        // The jets that turn it
         if rotRate != 0 {
             let side: CGFloat = rotRate > 0 ? -1 : 1
-            let jx = center.x + side * 8.5 * px
-            p.circleFilled(CGPoint(x: jx, y: center.y - 4 * px), px * 1.1, Painter.color(140, 225, 255, 0.75))
-        }
-
-        // 16x16 bitmap hull with dark bevel shadow + metallic fill + ship-specific accent
-        let shadow = Painter.color(25, 35, 55)
-        let hull = Painter.color(218, 228, 245)
-        let accent = Painter.hex(ship.accentHex)
-
-        for r in 0..<16 {
-            for c in 0..<16 where ship.bitmap[r][c] {
-                let rect = CGRect(x: topLeft.x + CGFloat(c) * px, y: topLeft.y + CGFloat(r) * px, width: px + 0.3, height: px + 0.3)
-                p.rectFilled(rect.offsetBy(dx: 0.4 * px, dy: 0.4 * px), shadow)
+            for (x, y) in [(side * 7.4, -5.0), (-side * 7.4, 5.0)] as [(CGFloat, CGFloat)] {
+                p.glow(CGPoint(x: c.x + x * px, y: c.y + y * px), 2.2 * px, [(0, Painter.color(225, 246, 255, 0.9)), (0.35, Painter.color(130, 215, 255, 0.5)), (1, Painter.color(80, 170, 255, 0))])
             }
         }
-        for r in 0..<16 {
-            for c in 0..<16 where ship.bitmap[r][c] {
-                let rect = CGRect(x: topLeft.x + CGFloat(c) * px, y: topLeft.y + CGFloat(r) * px, width: px + 0.3, height: px + 0.3)
-                let isCore = (c >= 6 && c <= 9 && r >= 4 && r <= 11)
-                p.rectFilled(rect, isCore ? accent : hull)
-            }
-        }
+
+        p.picture(Art.ships[type % Art.ships.count], at: c, width: Art.shipSpan * px)
 
         if shieldsOn {
-            p.circleFilled(center, 11.8 * px, Painter.color(60, 200, 255, 0.14))
-            p.circleStroke(center, 11.8 * px, 1.8 * (px / 3.0), Painter.color(95, 225, 255, 0.85))
+            let r = 11.8 * px
+            p.glow(center, r, [(0, Painter.color(60, 190, 255, 0.05)), (0.7, Painter.color(60, 195, 255, 0.10)), (0.93, Painter.color(95, 220, 255, 0.36)), (1, Painter.color(150, 240, 255, 0.05))])
+            p.circleStroke(center, r, 0.5 * px, Painter.color(125, 232, 255, 0.8))
+        }
+    }
+
+    /// The fire of a starship's engines, longer the faster it goes
+    private static func drawPlumes(_ p: Painter, type: Int, center c: CGPoint, px: CGFloat, speed: CGFloat, time: Double) {
+        // The first starship's fire is green, like the glow in its engine
+        let green = type % Art.engines.count == 0
+        let (hot, warm, cool) = green
+            ? (Painter.color(236, 255, 232, 0.95), Painter.color(110, 255, 130, 0.62), Painter.color(40, 210, 80, 0))
+            : (Painter.color(234, 250, 255, 0.95), Painter.color(85, 190, 255, 0.60), Painter.color(40, 120, 255, 0))
+        for (i, e) in Art.engines[type % Art.engines.count].enumerated() {
+            let flicker = 1 + 0.10 * CGFloat(sin(time * 41 + Double(i) * 2.1) + 0.6 * sin(time * 67 + Double(i)))
+            let r = max(e.r, 0.55) * px, length = (1.6 + speed * 1.35) * (0.55 + 0.45 * max(e.r, 0.55)) * px * flicker
+            let at = CGPoint(x: c.x + e.x * px, y: c.y - e.y * px)
+            p.ctx.saveGState()
+            p.ctx.clip(to: CGRect(x: at.x - 4 * r, y: at.y - r, width: 8 * r, height: length + 6 * r))
+            p.glow(at, r * 1.7, [(0, warm), (1, cool)], stretch: max(length / (r * 1.7), 1))
+            p.glow(at, r * 0.8, [(0, hot), (0.45, hot), (1, cool)], stretch: max(length * 0.7 / (r * 0.8), 1))
+            p.ctx.restoreGState()
         }
     }
 
     private static func drawHiResEnemy(_ p: Painter, vp: CGRect, s: CGFloat, sim: StarshipSim, enemy: EnemyShip) {
-        let cache = enemy.baseClass == 0 ? sim.enemyCacheA : sim.enemyCacheB
-        let angleIdx = Int(enemy.angle >> 3) & 31
-        let arcs = cache[angleIdx]
-        let cx = Int(enemy.xPix)
-        let cy = Int(enemy.yPix)
-
-        let glowCol = enemy.baseClass == 0 ? Painter.color(255, 85, 45, 0.45) : Painter.color(45, 245, 195, 0.45)
-        let coreCol = enemy.baseClass == 0 ? Painter.color(255, 165, 100) : Painter.color(145, 255, 230)
-
-        for arc in arcs {
-            let pts = EnemyData.traceArcPixels(
-                centerX: cx, centerY: cy,
-                startX: cx + Int(arc.dx), startY: cy + Int(arc.dy),
-                startAngle: arc.startAngle, length: Int(arc.length),
-                angleStep: 1, boundaryCheck: true
-            )
-            guard pts.count >= 2 else { continue }
-            p.ctx.saveGState()
-            for pass in 0..<2 {
-                p.ctx.setStrokeColor(pass == 0 ? glowCol : coreCol)
-                p.ctx.setLineWidth((pass == 0 ? 5.0 : 2.3) * s)
-                p.ctx.setLineCap(.round)
-                p.ctx.setLineJoin(.round)
-                p.ctx.beginPath()
-                var prev = pts[0]
-                p.ctx.move(to: CGPoint(x: vp.minX + CGFloat(prev.0) * 3.0 * s, y: vp.minY + CGFloat(prev.1) * 3.0 * s))
-                for pt in pts.dropFirst() {
-                    if abs(pt.0 - prev.0) < 32 && abs(pt.1 - prev.1) < 32 {
-                        p.ctx.addLine(to: CGPoint(x: vp.minX + CGFloat(pt.0) * 3.0 * s, y: vp.minY + CGFloat(pt.1) * 3.0 * s))
-                    } else {
-                        p.ctx.move(to: CGPoint(x: vp.minX + CGFloat(pt.0) * 3.0 * s, y: vp.minY + CGFloat(pt.1) * 3.0 * s))
-                    }
-                    prev = pt
-                }
-                p.ctx.strokePath()
-            }
-            p.ctx.restoreGState()
-        }
+        // The nearest of its pictures, turned the last few degrees
+        let design = Art.attackers[(max(sim.enemyPairIndex, 0) * 2 + enemy.baseClass) % Art.attackers.count]
+        let steps = 256 / Art.turns, k = (Int(enemy.angle) + steps / 2) / steps
+        let rest = CGFloat(Int(enemy.angle) - k * steps) * 2 * .pi / 256
+        let at = CGPoint(x: vp.minX + CGFloat(enemy.xPix) * 3 * s, y: vp.minY + CGFloat(enemy.yPix) * 3 * s)
+        p.picture(design[k % Art.turns], at: at, width: Art.attackerSpan * 3 * s, turned: rest)
     }
 
     private static func drawHiResEnemyExplosion(_ p: Painter, vp: CGRect, s: CGFloat, sim: StarshipSim, enemy: EnemyShip, idx: Int) {

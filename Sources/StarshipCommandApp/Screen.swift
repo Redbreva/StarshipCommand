@@ -62,7 +62,7 @@ final class Screen {
                     bannerLine = "CONTROLLER DISCONNECTED - RECONNECT OR USE KEYS"
                     bannerCol = Painter.color(255, 110, 72)
                 case .reconnected:
-                    bannerLine = "CONTROLLER RECONNECTED - PRESS F1, F9 OR P TO RESUME"
+                    bannerLine = "CONTROLLER RECONNECTED - PRESS F1, F2 OR P TO RESUME"
                     bannerCol = Painter.color(115, 245, 112)
                 case .none:
                     bannerLine = ""
@@ -165,21 +165,22 @@ enum KeyStrip {
 
         return [
             KeySpec(fk: "F1", shortcut: "RET", title: f1Title, setting: f1State, isOn: f1Blue, isDimmed: false),
-            KeySpec(fk: "F2", shortcut: "B/V", title: "Shields", setting: sim.shieldMode.rawValue, isOn: inCombat && sim.shieldsActive, isDimmed: !inCombat),
-            KeySpec(fk: "F3", shortcut: "1/2", title: "Rot Damp", setting: sim.rotDamper ? "ON" : "OFF", isOn: sim.rotDamper, isDimmed: false),
-            KeySpec(fk: "F4", shortcut: "3/4", title: "Vel Damp", setting: sim.velDamper ? "ON" : "OFF", isOn: sim.velDamper, isDimmed: false),
-            KeySpec(fk: "F5", shortcut: "", title: "Records", setting: "Fleet", isOn: session.overlay == .records, isDimmed: false),
-            KeySpec(fk: "F6", shortcut: "", title: "Controls", setting: "Keys", isOn: session.overlay == .controls, isDimmed: false),
-            KeySpec(fk: "F7", shortcut: "", title: "Sound", setting: session.soundEnabled ? "ON" : "OFF", isOn: session.soundEnabled, isDimmed: false),
+            KeySpec(fk: "F2", shortcut: "P", title: "Pause", setting: session.paused ? "ON" : "OFF", isOn: session.paused, isDimmed: !inCombat),
+            KeySpec(fk: "F3", shortcut: "", title: "Sound", setting: session.soundEnabled ? "ON" : "OFF", isOn: session.soundEnabled, isDimmed: false),
+            KeySpec(fk: "F4", shortcut: "B/V", title: "Shields", setting: sim.shieldMode.rawValue, isOn: inCombat && sim.shieldsActive, isDimmed: !inCombat),
+            KeySpec(fk: "F5", shortcut: "", title: "Hi-Scores", setting: "Fleet", isOn: session.overlay == .records, isDimmed: false),
+            // F6 shows which keys do what; F8 chooses what you fly with
+            KeySpec(fk: "F6", shortcut: "", title: "Help", setting: "Key List", isOn: session.overlay == .controls, isDimmed: false),
+            KeySpec(fk: "F7", shortcut: "1/2", title: "Rot Damp", setting: sim.rotDamper ? "ON" : "OFF", isOn: sim.rotDamper, isDimmed: false),
             KeySpec(
-                fk: "F8", shortcut: "", title: "Control",
-                setting: session.controlMode == .joystick ? "JOYSTICK" : "KEYS",
+                fk: "F8", shortcut: "", title: "Fly With",
+                setting: session.controlMode == .joystick ? "Joystick" : "Keyboard",
                 isOn: session.controlMode == .joystick,
                 isDimmed: controllerSession?.canToggleF8 == false
             ),
-            KeySpec(fk: "F9", shortcut: "P", title: "Pause", setting: session.paused ? "ON" : "OFF", isOn: session.paused, isDimmed: !inCombat),
+            KeySpec(fk: "F9", shortcut: "3/4", title: "Vel Damp", setting: sim.velDamper ? "ON" : "OFF", isOn: sim.velDamper, isDimmed: false),
             KeySpec(fk: "F10", shortcut: "", title: "Full Scrn", setting: "Window", isOn: false, isDimmed: false),
-            KeySpec(fk: "F11", shortcut: "", title: "Timing", setting: session.authenticFps ? "30 FPS" : "60 FPS", isOn: session.authenticFps, isDimmed: false),
+            KeySpec(fk: "F11", shortcut: "ESC", title: "Title", setting: "Screen", isOn: false, isDimmed: session.overlay == .none && (session.screen == .frontiersTitle || session.screen == .nameEntry)),
             KeySpec(fk: "F12", shortcut: "", title: "Display", setting: gfx, isOn: session.hiresMode, isDimmed: false)
         ]
     }

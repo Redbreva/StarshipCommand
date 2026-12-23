@@ -64,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
+        DispatchQueue.global(qos: .userInitiated).async { Art.warm() }
         let size = NSSize(width: 1024, height: 832)
         window = NSWindow(
             contentRect: NSRect(origin: .zero, size: size),
@@ -116,7 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         main.addItem(gameItem)
         let gameMenu = NSMenu(title: "Game")
         gameMenu.addItem(withTitle: "New Game (F1)", action: #selector(menuNewGame), keyEquivalent: "n")
-        gameMenu.addItem(withTitle: "Pause / Resume (F9)", action: #selector(menuPause), keyEquivalent: "p")
+        gameMenu.addItem(withTitle: "Pause / Resume (F2)", action: #selector(menuPause), keyEquivalent: "p")
         gameMenu.addItem(.separator())
         gameMenu.addItem(withTitle: "Show Records in Finder", action: #selector(menuShowRecords), keyEquivalent: "")
         gameItem.submenu = gameMenu
@@ -126,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let viewMenu = NSMenu(title: "View")
         viewMenu.addItem(withTitle: "BBC / Hi-Res Display (F12)", action: #selector(menuDisplay), keyEquivalent: "")
         viewMenu.addItem(withTitle: "Next Phosphor Colour (O)", action: #selector(menuPhosphor), keyEquivalent: "")
-        viewMenu.addItem(withTitle: "Toggle Authentic 30.5 Hz / 60 FPS (F11)", action: #selector(menuTiming), keyEquivalent: "")
+        viewMenu.addItem(withTitle: "Toggle Authentic 30.5 Hz / 60 FPS (T)", action: #selector(menuTiming), keyEquivalent: "")
         viewMenu.addItem(.separator())
         viewMenu.addItem(withTitle: "Toggle Large Starship Torpedoes", action: #selector(menuShipTorps), keyEquivalent: "")
         viewMenu.addItem(withTitle: "Toggle Large Enemy Torpedoes", action: #selector(menuEnemyTorps), keyEquivalent: "")
@@ -137,10 +138,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc func menuNewGame() { handleFKey(1) }
-    @objc func menuPause() { handleFKey(9) }
+    @objc func menuPause() { handleFKey(2) }
     @objc func menuDisplay() { handleFKey(12) }
     @objc func menuPhosphor() { session.cyclePhosphor() }
-    @objc func menuTiming() { handleFKey(11) }
+    @objc func menuTiming() { session.toggleTiming() }
     @objc func menuShipTorps() { session.setStarshipLargeTorpedoes(!session.sim.starshipLargeTorpedoes) }
     @objc func menuEnemyTorps() { session.setEnemyLargeTorpedoes(!session.sim.enemyLargeTorpedoes) }
     @objc func menuFullScreen() { window.toggleFullScreen(nil) }
@@ -160,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             session.controlMode = controllerSession.isJoystickActive ? .joystick : .keys
             return
         }
-        if f == 1 || f == 9 {
+        if f == 1 || f == 2 || f == 11 {
             controllerSession.clearPauseBanner()
         }
         if session.functionKey(f) {
@@ -249,6 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
             if let f = Input.K.fKeys[k] { handleFKey(f); continue }
             if k == Input.K.o { session.cyclePhosphor(); continue }
+            if k == Input.K.t { session.toggleTiming(); continue }
             if k == Input.K.p && session.screen == .playing && session.overlay == .none {
                 session.paused.toggle()
                 if !session.paused { controllerSession.clearPauseBanner() }

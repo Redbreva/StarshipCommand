@@ -73,7 +73,7 @@ public enum EnemyData {
 
     public static let enemies: [EnemyDefinition] = [
         // Enemy 0 (Original saucer/delta)
-        EnemyDefinition(index: 0, name: "KLINGON RAIDER", arcCount: 5, baseAngles: [
+        EnemyDefinition(index: 0, name: "WARBIRD RAIDER", arcCount: 5, baseAngles: [
             [EnemyArc( 3,-1, 3, 9), EnemyArc(-5, 7,21, 9), EnemyArc(-4, 6,28, 9), EnemyArc(-1, 3,21, 7), EnemyArc( 0,-4, 4, 8)],
             [EnemyArc( 3, 0, 4, 9), EnemyArc(-6, 6,22, 9), EnemyArc(-5, 5,29, 9), EnemyArc(-1, 3,22, 7), EnemyArc( 1,-4, 5, 8)],
             [EnemyArc( 4, 0, 5, 9), EnemyArc(-7, 4,23, 9), EnemyArc(-6, 4,30, 9), EnemyArc(-2, 2,23, 7), EnemyArc( 2,-4, 6, 8)],
@@ -81,7 +81,7 @@ public enum EnemyData {
             [EnemyArc( 3, 1, 7, 7), EnemyArc(-7, 1,26, 8), EnemyArc(-7, 2, 0, 8), EnemyArc(-4, 2,25, 8), EnemyArc( 3,-3, 8, 9)]
         ]),
         // Enemy 1 (Original long cloakable cruiser)
-        EnemyDefinition(index: 1, name: "ROMULAN CLOAKER", arcCount: 5, baseAngles: [
+        EnemyDefinition(index: 1, name: "SHADOW CLOAKER", arcCount: 5, baseAngles: [
             [EnemyArc( 3, 1, 3, 9), EnemyArc(-5, 9,21, 9), EnemyArc(-4, 8,28, 9), EnemyArc( 0, 4,20, 8), EnemyArc( 0,-4, 4, 8)],
             [EnemyArc( 2, 2, 4, 9), EnemyArc(-6, 8,22, 9), EnemyArc(-5, 7,30, 8), EnemyArc(-1, 3,22, 7), EnemyArc( 1,-4, 5, 8)],
             [EnemyArc( 2, 2, 5, 8), EnemyArc(-7, 6,23, 8), EnemyArc(-6, 6,31, 8), EnemyArc(-1, 3,22, 8), EnemyArc( 2,-4, 6, 8)],

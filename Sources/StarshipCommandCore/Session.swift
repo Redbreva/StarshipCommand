@@ -475,6 +475,12 @@ public final class Session {
         savePrefs()
     }
 
+    /// The BBC's 30.5 frames a second, or a smooth 60 (the T key)
+    public func toggleTiming() {
+        authenticFps.toggle()
+        savePrefs()
+    }
+
     public func cyclePhosphor() {
         phosphor = phosphor.next
         savePrefs()
@@ -516,49 +522,49 @@ public final class Session {
             }
             return false
 
-        case 2: // F2: Shields cycle (in combat)
-            cycleShields()
-            return false
-
-        case 3: // F3: Rotation dampers toggle
-            sim.rotDamper.toggle()
-            savePrefs()
-            return false
-
-        case 4: // F4: Velocity dampers toggle
-            sim.velDamper.toggle()
-            savePrefs()
-            return false
-
-        case 5: // F5: Star-Fleet Records
-            openOverlay(.records)
-            return false
-
-        case 6: // F6: Controls page
-            openOverlay(.controls)
-            return false
-
-        case 7: // F7: Sound ON/OFF
-            setSound(!soundEnabled)
-            return false
-
-        case 8: // F8: Control mode (Keys / Joystick)
-            setControlMode(controlMode.next)
-            return false
-
-        case 9: // F9: Pause (in combat)
+        case 2: // F2: Pause (in combat)
             if screen == .playing && overlay == .none {
                 paused.toggle()
                 if paused { events.append(.engineStop) }
             }
             return false
 
+        case 3: // F3: Sound ON/OFF
+            setSound(!soundEnabled)
+            return false
+
+        case 4: // F4: Shields cycle (in combat)
+            cycleShields()
+            return false
+
+        case 5: // F5: Star-Fleet Records
+            openOverlay(.records)
+            return false
+
+        case 6: // F6: The list of keys
+            openOverlay(.controls)
+            return false
+
+        case 7: // F7: Rotation dampers toggle
+            sim.rotDamper.toggle()
+            savePrefs()
+            return false
+
+        case 8: // F8: Fly with the keyboard or a controller
+            setControlMode(controlMode.next)
+            return false
+
+        case 9: // F9: Velocity dampers toggle
+            sim.velDamper.toggle()
+            savePrefs()
+            return false
+
         case 10: // F10: Full Screen (handled by host AppDelegate)
             return true
 
-        case 11: // F11: Timing (30.5 Hz BBC vs 60 FPS)
-            authenticFps.toggle()
-            savePrefs()
+        case 11: // F11: Back to the title
+            if overlay != .none { escape() }
+            if screen != .frontiersTitle { escape() }
             return false
 
         case 12: // F12: Display (BBC Mode 4 vs Hi-Res)

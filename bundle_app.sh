@@ -29,6 +29,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 cp "$BIN_PATH" "$APP/Contents/MacOS/StarshipCommandApp"
 chmod +x "$APP/Contents/MacOS/StarshipCommandApp"
+# The Hi-Res pictures
+cp -R "$BIN_DIR/StarshipCommand_StarshipCommandApp.bundle" "$APP/Contents/Resources/"
 
 mkdir -p assets
 REFRAME="$HOME/Developer/BBCGameKit/Tools/reframe_icon.swift"

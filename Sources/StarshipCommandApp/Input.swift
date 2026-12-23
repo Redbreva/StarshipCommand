@@ -10,7 +10,7 @@ final class Input {
         static let z: UInt16 = 6, x: UInt16 = 7, m: UInt16 = 46, n: UInt16 = 45
         static let comma: UInt16 = 43, slash: UInt16 = 44, semicolon: UInt16 = 41
         static let f: UInt16 = 3, g: UInt16 = 5, b: UInt16 = 11, v: UInt16 = 9, c: UInt16 = 8
-        static let p: UInt16 = 35, o: UInt16 = 31
+        static let p: UInt16 = 35, o: UInt16 = 31, t: UInt16 = 17
         static let k1: UInt16 = 18, k2: UInt16 = 19, k3: UInt16 = 20, k4: UInt16 = 21
         static let k5: UInt16 = 23, k6: UInt16 = 22, k7: UInt16 = 26, k8: UInt16 = 28, k9: UInt16 = 25, k0: UInt16 = 29
         static let space: UInt16 = 49, ret: UInt16 = 36, enter: UInt16 = 76, escape: UInt16 = 53, delete: UInt16 = 51

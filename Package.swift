@@ -26,6 +26,7 @@ let package = Package(
                 .product(name: "BBCIconMask", package: "BBCGameKit"),
             ],
             path: "Sources/StarshipCommandApp",
+            resources: [.copy("Resources")],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("AVFoundation"),
