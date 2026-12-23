@@ -4,9 +4,20 @@ A standalone, native macOS recreation of **Starship Command 2022 Edition** — T
 
 Defend the frontiers of space in a battle starship against waves of eight enemy raiders and cloakable cruisers. Manage your energy core across thrust, rotation, torpedoes, and shields; toggle between **Long-Range Scanners** and **4× Shields** (or engage **Auto-Changeover**); eject in an escape capsule before destruction; and earn promotion (or a posthumous monument) from Star-Fleet's 2022 awards board.
 
-Play in authentic **BBC Mode 4** (`320 × 256` with CRT scanlines and Classic, Green, or Amber phosphor) — the default on launch — or switch at any time to the **Hi-Res Tactical Bridge** (`1024 × 768`) with `F12`.
+Play in authentic **BBC Mode 4** (`320 × 256` with CRT scanlines and Classic, Green, or Amber phosphor) — the first time you play — or switch at any time to the **Hi-Res Tactical Bridge** (`1024 × 768`) with `F12`. The game remembers which you used last.
 
 The simulation and data tables are ported directly from [`TobyLobster/StarshipCommand2022`](https://github.com/TobyLobster/StarshipCommand2022) (`starcommand_acme.asm`).
+
+## What's in v1.0
+
+The first release.
+
+- **Two displays, switched live with `F12`:** the authentic BBC Mode 4 picture, with scanlines and Classic, Green or Amber phosphor, or the Hi-Res Tactical Bridge. The game starts in BBC Mode 4 the first time, then in whichever you last used.
+- **Hi-Res starships and attackers made as 3D models:** all 11 starships and 6 attackers, with engine flames that grow with speed, and a title with a turning planet.
+- **The whole 2022 Edition:** 11 starships, 6 attackers, 8 enemy behaviours, cloaking, shields and scanners, escape capsules, and the Star-Fleet awards board.
+- **Xbox and PlayStation controllers on every screen**, from starting the game to entering your name, with rumble. Losing the controller pauses the game.
+- **Function keys like the other games in the set:** `F1` play, `F2` pause, `F3` sound, `F6` key list, `F8` fly with keyboard or joystick, `F11` title.
+- **Top-8 Star-Fleet Records**, saved between games.
 
 ## Gallery
 
