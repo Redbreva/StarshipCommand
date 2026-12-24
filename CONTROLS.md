@@ -1,4 +1,4 @@
-# Starship Command 1.0 — Controls
+# Starship Command — Controls
 
 ## Keyboard
 
@@ -20,6 +20,8 @@
 | `T` | BBC timing (30.5 frames a second) or a smooth 60 |
 | `O` | Cycle BBC phosphor colour (Classic / Green / Amber) |
 | `Esc` | Return to Frontiers title screen (or close overlay page) |
+
+On the title screen, `Space` or `F1` starts straight away, and `Return` opens **Combat Preparation** first.
 
 All flight and weapon keys (`Z`, `X`, `:`, `/`, `Return`, `N`, `F`, `G`) can be held simultaneously. On the **Combat Preparation** screen, press `0`–`9` to view controls/records or toggle sound, torpedo sizes, and keyboard/joystick mode, and press `Return` to launch.
 
@@ -50,9 +52,9 @@ Away from combat:
 
 | Control | Action |
 |---|---|
-| `A` / `Cross` | Title to Combat Preparation, then launch; continue; resume from pause |
+| `A` / `Cross` | Title straight into combat; launch from Combat Preparation; continue; resume from pause |
 | `Menu` / `Options` | Title straight into combat; pause / resume |
-| `B` / `Circle` | Close a page; Combat Preparation back to the title |
+| `B` / `Circle` | Title to Combat Preparation, and back; close a page |
 | `X` / `Square`, `Y` / `Triangle` | Key list, hi-scores (title, Combat Preparation or paused) |
 | D-pad or left stick `↑` `↓` | Entering your name: change the letter. `A` / `Cross` next letter, `B` / `Circle` rub out, `Menu` / `Options` done |
 

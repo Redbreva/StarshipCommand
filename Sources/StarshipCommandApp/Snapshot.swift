@@ -96,6 +96,8 @@ enum Snapshot {
         _ = s.continueKey()
         s.hiresMode = false
         shoot(s, "02_bbc_prep")
+        s.hiresMode = true
+        shoot(s, "02_hires_prep")
 
         // 03..06: Active Combat (BBC, Hi-Res, Green, Amber)
         s = makeSession()

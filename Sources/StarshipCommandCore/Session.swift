@@ -403,9 +403,9 @@ public final class Session {
             openOverlay(.controls)
         case (.playing, .scores) where paused, (.frontiersTitle, .scores), (.combatPrep, .scores):
             openOverlay(.records)
-        case (.frontiersTitle, .start):
+        case (.frontiersTitle, .start), (.frontiersTitle, .confirm):
             functionKey(1) // straight into combat
-        case (.frontiersTitle, .confirm), (.combatPrep, .confirm), (.combatPrep, .start):
+        case (.frontiersTitle, .back), (.combatPrep, .confirm), (.combatPrep, .start):
             continueKey()
         case (.combatPrep, .back):
             escape()

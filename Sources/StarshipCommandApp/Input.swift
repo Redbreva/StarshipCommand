@@ -36,8 +36,10 @@ final class Input {
 
     func keyDown(_ event: NSEvent) {
         let code = event.keyCode
-        if !event.isARepeat { pressed.append(code) }
-        down.insert(code)
+        if !event.isARepeat {
+            pressed.append(code)
+            down.insert(code)
+        }
         if let chars = event.characters {
             for ch in chars { typedChars.append(ch) }
         }
@@ -107,8 +109,11 @@ final class Input {
         return out
     }
 
-    /// The button that began or resumed the game has to be let go before it fires
-    func waitForFireRelease() { holdingFire = true }
+    /// The button or key that began or resumed the game has to be let go before it fires
+    func waitForFireRelease() {
+        holdingFire = true
+        down.subtract([K.space, K.ret, K.enter])
+    }
 
     func poll(keyPresses: [UInt16], rotDamperNow: Bool, velDamperNow: Bool) -> GameControls {
         var c = GameControls()

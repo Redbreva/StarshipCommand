@@ -63,30 +63,15 @@ enum HiResView {
 
         // The planet, turning under the ship: its lower part is behind the key strip
         let cx = g.midX
-        let across = 700 * s * CGFloat(1 + Planet.air), top = g.minY + 740 * s - across / 2, share = (g.maxY - top) / across
+        let across = 700 * s * CGFloat(1 + Planet.air), top = g.minY + 790 * s - across / 2, share = (g.maxY - top) / across
         let dots = min(across * abs(p.ctx.convertToDeviceSpace(CGSize(width: 1, height: 1)).width), 1600)
         let globe = Planet.shared.picture(side: Int(dots), share: Double(share), turn: session.renderTime / 240)
         p.picture(globe, at: CGPoint(x: cx, y: (top + g.maxY) / 2), width: across)
 
-        p.text(CGPoint(x: cx, y: g.minY + 34 * s), .centerTop, "ACORNSOFT  ·  2022 EDITION", 13 * s, Painter.color(235, 90, 80))
-        p.text(CGPoint(x: cx, y: g.minY + 60 * s), .centerTop, "STARSHIP COMMAND", 40 * s, Painter.color(255, 225, 90))
-        p.line(CGPoint(x: cx - 260 * s, y: g.minY + 112 * s), CGPoint(x: cx + 260 * s, y: g.minY + 112 * s), 1.5 * s, Painter.color(70, 140, 210, 0.7))
-
-        let story = "The frontiers of space are frequently penetrated by hostile alien ships. These are tackled by battle starships, the command of which is given to deserving captains from the Star-Fleet."
-        _ = p.wrappedText(story, in: CGRect(x: cx - 326 * s, y: g.minY + 128 * s, width: 652 * s, height: 82 * s), size: 14.5 * s, lineHeight: 23 * s, color: Painter.color(220, 230, 248), align: .centerTop)
-
         // The first starship of the fleet, in the planet's sunlight
-        let ship = CGPoint(x: cx, y: g.minY + 324 * s), px = 235 * s / Art.shipSpan
+        let ship = CGPoint(x: cx, y: g.minY + 396 * s), px = 172 * s / Art.shipSpan
         drawPlumes(p, type: 0, center: ship, px: px, speed: 1.6, time: session.renderTime)
-        p.picture(Art.titleShip, at: ship, width: 235 * s)
-
-        p.ctx.saveGState()
-        p.ctx.setShadow(offset: .zero, blur: 9 * s, color: Painter.color(0, 4, 14))
-        for _ in 0..<2 {
-            p.text(CGPoint(x: cx, y: g.minY + 662 * s), .centerTop, press(session, "RETURN OR F1 TO BEGIN YOUR FIRST COMMAND"), 17 * s, Painter.color(255, 240, 140))
-            p.text(CGPoint(x: cx, y: g.minY + 712 * s), .centerTop, "2022 EDITION BY TOBYLOBSTER  ·  MACOS NATIVE EDITION", 12 * s, Painter.color(170, 192, 228))
-        }
-        p.ctx.restoreGState()
+        p.picture(Art.titleShip, at: ship, width: 172 * s)
     }
 
     // MARK: - Combat Preparation
@@ -107,23 +92,26 @@ enum HiResView {
             ("8 / 9", "FLIGHT CONTROL INPUT", session.controlMode == .keys ? "KEYBOARD" : "JOYSTICK", session.controlMode == .joystick)
         ]
 
-        var y = g.minY + 118 * s
+        let story = "The frontiers of space are frequently penetrated by hostile alien ships. These are tackled by battle starships, the command of which is given to deserving captains from the Star-Fleet."
+        _ = p.wrappedText(story, in: CGRect(x: cx - 326 * s, y: g.minY + 96 * s, width: 652 * s, height: 82 * s), size: 14.5 * s, lineHeight: 23 * s, color: Painter.color(220, 230, 248), align: .centerTop)
+
+        var y = g.minY + 206 * s
         for (key, label, value, highlight) in rows {
-            let box = CGRect(x: cx - 340 * s, y: y, width: 680 * s, height: 64 * s)
+            let box = CGRect(x: cx - 340 * s, y: y, width: 680 * s, height: 58 * s)
             p.rectFilled(box, Painter.color(16, 24, 42, 0.92), radius: 8 * s)
             p.rectStroke(box, 1.5 * s, Painter.color(60, 100, 165, 0.7), radius: 8 * s)
 
-            let badge = CGRect(x: box.minX + 16 * s, y: box.minY + 16 * s, width: 92 * s, height: 32 * s)
+            let badge = CGRect(x: box.minX + 16 * s, y: box.minY + 13 * s, width: 92 * s, height: 32 * s)
             p.rectFilled(badge, Painter.color(35, 52, 85), radius: 5 * s)
             p.text(CGPoint(x: badge.midX, y: badge.midY), .centerCenter, key, 13 * s, Painter.color(255, 230, 130))
 
             p.text(CGPoint(x: box.minX + 128 * s, y: box.midY - 9 * s), .leftTop, label, 16 * s, Painter.color(225, 232, 248))
 
             let pillCol = highlight ? Painter.color(45, 135, 210) : Painter.color(40, 56, 82)
-            let pill = CGRect(x: box.maxX - 164 * s, y: box.minY + 14 * s, width: 146 * s, height: 36 * s)
+            let pill = CGRect(x: box.maxX - 164 * s, y: box.minY + 11 * s, width: 146 * s, height: 36 * s)
             p.rectFilled(pill, pillCol, radius: 6 * s)
             p.text(CGPoint(x: pill.midX, y: pill.midY), .centerCenter, value, 14 * s, Painter.white)
-            y += 80 * s
+            y += 70 * s
         }
 
         p.text(CGPoint(x: cx, y: g.minY + 650 * s), .centerTop, press(session, "RETURN OR F1 TO LAUNCH STARSHIP"), 18 * s, Painter.color(110, 245, 160))

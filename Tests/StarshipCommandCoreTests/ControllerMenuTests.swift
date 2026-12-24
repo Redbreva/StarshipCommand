@@ -5,11 +5,13 @@ import XCTest
 final class ControllerMenuTests: XCTestCase {
     private func session() -> Session { Session(recordsURL: nil, persistDefaults: false) }
 
-    func testConfirmGoesFromTheTitleThroughPreparationToCombat() {
+    func testBackOpensPreparationAndConfirmStartsTheGame() {
         let s = session()
-        XCTAssertTrue(s.pad(.confirm)); XCTAssertEqual(s.screen, .combatPrep)
+        XCTAssertTrue(s.pad(.back)); XCTAssertEqual(s.screen, .combatPrep)
         XCTAssertTrue(s.pad(.back)); XCTAssertEqual(s.screen, .frontiersTitle)
-        s.pad(.confirm); s.pad(.confirm); XCTAssertEqual(s.screen, .playing)
+        s.pad(.back); s.pad(.confirm); XCTAssertEqual(s.screen, .playing)
+        s.escape(); XCTAssertEqual(s.screen, .frontiersTitle)
+        XCTAssertTrue(s.pad(.confirm)); XCTAssertEqual(s.screen, .playing)
         XCTAssertFalse(s.pad(.confirm), "in combat it is the fire button")
     }
 

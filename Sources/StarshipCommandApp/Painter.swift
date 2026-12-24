@@ -152,9 +152,9 @@ struct Painter {
         ctx.restoreGState()
     }
 
-    func image(_ img: CGImage, in r: CGRect) {
+    func image(_ img: CGImage, in r: CGRect, smooth: Bool = false) {
         ctx.saveGState()
-        ctx.interpolationQuality = .none
+        ctx.interpolationQuality = smooth ? .high : .none
         ctx.translateBy(x: r.minX, y: r.maxY)
         ctx.scaleBy(x: 1, y: -1)
         ctx.draw(img, in: CGRect(origin: .zero, size: r.size))

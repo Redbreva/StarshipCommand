@@ -1,4 +1,4 @@
-# Starship Command (macOS Native Edition) — v1.0
+# Starship Command (macOS Native Edition) — v1.1
 
 A standalone, native macOS recreation of **Starship Command 2022 Edition** — Toby Nelson's (`TobyLobster`) modernized 6502 overhaul of Peter Irvin's 1983 Acornsoft BBC Micro classic — built in pure Swift with **AppKit**, **AVFoundation**, **GameController**, and **CoreHaptics** with zero external dependencies.
 
@@ -7,6 +7,13 @@ Defend the frontiers of space in a battle starship against waves of eight enemy 
 Play in authentic **BBC Mode 4** (`320 × 256` with CRT scanlines and Classic, Green, or Amber phosphor) — the first time you play — or switch at any time to the **Hi-Res Tactical Bridge** (`1024 × 768`) with `F12`. The game remembers which you used last.
 
 The simulation and data tables are ported directly from [`TobyLobster/StarshipCommand2022`](https://github.com/TobyLobster/StarshipCommand2022) (`starcommand_acme.asm`).
+
+## What's New in v1.1
+
+- **A new title page**: your first starship over a planet (in the BBC picture, among the stars), with new lettering and the best three commanders.
+- **Straight into combat**: `Space`, `F1` or the controller's `A` / `Cross` starts at once. `Return` or `B` / `Circle` opens **Combat Preparation** first, which now carries the original's story.
+- **Starting no longer fires a torpedo.**
+- **New app icon**: the first starship over the title's planet.
 
 ## What's in v1.0
 
@@ -41,6 +48,7 @@ The first release.
 
 | Release | What | Files |
 |---|---|---|
+| **v1.1** | New title page and icon (this code) | `StarshipCommand-v1.1-macOS-arm64.dmg` / `.zip` |
 | **v1.0** | Native Swift macOS app + User Guide | `StarshipCommand-v1.0-macOS-arm64.dmg` / `.zip` |
 
 Both downloads are on the [Releases](../../releases) page (requires macOS 14 or later on Apple Silicon). The app is ad-hoc signed, not notarised: on first launch, right-click **Starship Command.app** and choose **Open** (or allow it in **System Settings › Privacy & Security**).
@@ -48,7 +56,7 @@ Both downloads are on the [Releases](../../releases) page (requires macOS 14 or 
 ## Key Features
 
 - **Two Display Modes (`F12`)**:
-  - **BBC Mode 4 (default)**: faithful `320 × 256` monochrome display upscaled to `1024 × 768` with CRT scanlines and **Classic / Green / Amber** phosphor (`O`), spinning 128-star Frontiers globe, 13-ship debriefing header, and animated scanner static.
+  - **BBC Mode 4 (default)**: faithful `320 × 256` monochrome display upscaled to `1024 × 768` with CRT scanlines and **Classic / Green / Amber** phosphor (`O`), spinning 128-star globe behind the title, 13-ship debriefing header, and animated scanner static.
   - **Hi-Res Tactical Bridge**: `768 × 768` space viewport with the eleven starships and six attackers rendered from 3D models (attackers turn through 64 pictures under a light that stays put), engine plumes, turning jets, a shield bubble, and a `256 × 768` Bridge Console. The title shows the first starship over a turning planet with clouds, an atmosphere and town lights on its night side.
 - **All 2022 Edition Content**:
   - **11 playable starship designs** (up from 8 in 1983), cycling each command.
@@ -78,7 +86,7 @@ The illustrated PDF user guide, `StarshipCommand_UserGuide.pdf`, is packed besid
 open ~/Developer/Builds/StarshipCommand/Starship\ Command.app
 ```
 
-Everything builds outside iCloud Drive in `~/Developer/Builds/StarshipCommand/` (set `STARSHIP_COMMAND_BUILD_DIR` to override). `./package_release.sh 1.0` builds the `.dmg`, `.zip`, and `SHA256SUMS` in `dist/`. `StarshipCommandApp --snapshot <dir>` renders the gallery PNGs, and `StarshipCommandApp --trace` prints a deterministic combat + debrief trace.
+Everything builds outside iCloud Drive in `~/Developer/Builds/StarshipCommand/` (set `STARSHIP_COMMAND_BUILD_DIR` to override). `./package_release.sh 1.1` builds the `.dmg`, `.zip`, and `SHA256SUMS` in `dist/`. `StarshipCommandApp --snapshot <dir>` renders the gallery PNGs, and `StarshipCommandApp --trace` prints a deterministic combat + debrief trace.
 
 ## Project Structure
 

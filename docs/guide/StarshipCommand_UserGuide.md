@@ -1,6 +1,6 @@
 ---
 title: Starship Command
-subtitle: macOS Native Edition — Version 1.0
+subtitle: macOS Native Edition — Version 1.1
 cover: ../04_hires_combat.png
 cover_alt: Defending the frontier in the Hi-Res Tactical Bridge view
 palette: 172A4A 2E5D9F E3ECF7
@@ -32,6 +32,12 @@ In 2022, **Toby Nelson** and collaborators released the expanded **2022 Edition*
 |---|---|---|
 
 # How to Play
+
+## Starting
+
+Press **Space** or **F1** on the title screen to launch straight into combat. **Return** opens **Combat Preparation** first, where you can read the story, view the controls and records, and set the sound, the torpedo sizes and what you fly with; press **Return** again to launch.
+
+## Your Mission
 
 Your mission is to survive escalating waves of raiders and cruisers, managing a shared energy core between manoeuvring, firing, and defence.
 
@@ -86,15 +92,16 @@ The window keeps a fixed **4:3 picture** above the clickable **12-key red BBC fu
 | Velocity Dampers ON / OFF | **3** / **4** (or **F9**) |
 | Pause / Resume | **P** (or **F2**), **Space** to resume |
 | Phosphor Colour (BBC Mode 4) | **O** |
-| Return to Frontiers Title | **Esc** |
+| Launch from the Title / Combat Preparation | **Space** or **F1** / **Return** |
+| Return to the Title | **Esc** |
 
 ## Xbox and PlayStation Controllers
 
 Press **A / Cross** or **Menu / Options** on the title to start: **F8** FLY WITH changes to **JOYSTICK** by itself. If a controller disconnects mid-combat, keyboard control remains active immediately.
 
-- **A / Cross:** Start, launch and continue
+- **A / Cross:** Start straight into combat; launch and continue
 - **Menu / Options:** Start straight into combat; pause and resume
-- **B / Circle:** Back; **X / Square** key list; **Y / Triangle** hi-scores
+- **B / Circle:** Combat Preparation from the title; back; **X / Square** key list; **Y / Triangle** hi-scores
 - **Left stick / D-pad:** Steer and thrust (up and down choose letters when entering your name)
 - **RT / R2 and LT / L2:** Main thrust and retro brakes
 - **RB / R1 or A / Cross:** Fire torpedo burst

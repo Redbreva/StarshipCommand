@@ -1,4 +1,5 @@
 import AppKit
+import BBCAppShell
 import BBCController
 import QuartzCore
 import StarshipCommandCore
@@ -65,24 +66,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
         DispatchQueue.global(qos: .userInitiated).async { Art.warm() }
-        let size = NSSize(width: 1024, height: 832)
-        window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "Starship Command"
-        window.collectionBehavior = [.fullScreenPrimary]
-        window.contentMinSize = NSSize(width: 640, height: 520)
-        window.contentAspectRatio = size
-        window.backgroundColor = NSColor(srgbRed: 10 / 255, green: 11 / 255, blue: 14 / 255, alpha: 1)
-        window.colorSpace = .sRGB
-        window.delegate = self
-        window.acceptsMouseMovedEvents = true
-        window.center()
+        window = BBCAppShell.makeWindow(BBCWindowConfig(title: "Starship Command"), delegate: self)
 
-        view = GameView(frame: NSRect(origin: .zero, size: size))
+        view = GameView(frame: NSRect(origin: .zero, size: window.contentLayoutRect.size))
         view.app = self
         view.autoresizingMask = [.width, .height]
         window.contentView = view
@@ -260,7 +246,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
 
-        var continued = false
         for k in presses {
             if k == Input.K.escape {
                 if session.paused { controllerSession.clearPauseBanner() }
@@ -279,13 +264,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 if digit >= 8 { flyWith(digit == 9 ? .joystick : .keys) } else { session.prepKey(digit) }
                 continue
             }
+            // On the title Space starts the game, and Return opens the preparation page first
+            if k == Input.K.space, session.screen == .frontiersTitle, session.overlay == .none {
+                handleFKey(1)
+                input.waitForFireRelease()
+                continue
+            }
             if k == Input.K.ret || k == Input.K.enter || k == Input.K.space {
-                if session.continueKey() { continued = true }
+                if session.continueKey() { input.waitForFireRelease() }
             }
         }
 
-        var controls = input.poll(keyPresses: presses, rotDamperNow: session.sim.rotDamper, velDamperNow: session.sim.velDamper)
-        if continued { controls.fire = false }
+        let controls = input.poll(keyPresses: presses, rotDamperNow: session.sim.rotDamper, velDamperNow: session.sim.velDamper)
 
         session.step(controls, dt: dt)
 

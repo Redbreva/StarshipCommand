@@ -2,11 +2,11 @@
 # Builds Starship Command.app (Swift) and packages it for a GitHub release:
 #   ~/Developer/Builds/StarshipCommand/dist/StarshipCommand-v<version>-macOS-arm64.dmg, .zip and SHA256SUMS-v<version>.txt
 # Both downloads hold the app and its PDF user guide, built here from docs/guide/.
-# Usage: ./package_release.sh 1.0
+# Usage: ./package_release.sh 1.1
 set -euo pipefail
 
 cd "$(dirname "$0")"
-VERSION="${1:-1.0}"
+VERSION="${1:-1.1}"
 NAME="StarshipCommand-v${VERSION}-macOS-arm64"
 BUILD_DIR="${STARSHIP_COMMAND_BUILD_DIR:-$HOME/Developer/Builds/StarshipCommand}"
 DIST="$BUILD_DIR/dist"

@@ -1,5 +1,6 @@
 import AppKit
 import BBCController
+import BBCFrame
 import StarshipCommandCore
 
 /// Draws one whole frame into a window-sized flipped context: the letterboxed 1024x768 game
@@ -36,7 +37,10 @@ final class Screen {
 
         ctx.saveGState()
         ctx.clip(to: l.game)
-        if session.hiresMode {
+        if session.hiresMode, session.screen == .frontiersTitle, session.overlay == .none {
+            let soft = TitleBackdrop.picture { HiResView.draw(Painter(ctx: $0), rect: CGRect(x: 0, y: 0, width: 1024, height: 768), scale: 1, session: session) }
+            if let soft { p.image(soft, in: l.game, smooth: true) }
+        } else if session.hiresMode {
             HiResView.draw(p, rect: l.game, scale: l.scale, session: session)
         } else {
             bbc.render(session)
@@ -44,6 +48,7 @@ final class Screen {
                 p.image(img, in: l.game)
             }
         }
+        if session.screen == .frontiersTitle, session.overlay == .none { drawTitle(p, l.game, session) }
         if let cs = controllerSession {
             let s = max(l.scale, 0.35)
             if cs.showLowBatteryBanner {
@@ -88,6 +93,32 @@ final class Screen {
 
         if session.showKeyStrip {
             KeyStrip.draw(p, l.strip, l.scale, session, hover: hover, controllerSession: controllerSession)
+        }
+    }
+
+    private static let logo: CGImage? = {
+        func c(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGColor { CGColor(srgbRed: r, green: g, blue: b, alpha: 1) }
+        return TitleLogo.image("STARSHIP COMMAND", width: 1720, height: 250, style: TitleLogo.Style(
+            fade: [(0, c(0.96, 1, 1)), (0.45, c(0.62, 0.85, 1)), (0.56, c(0.2, 0.5, 0.92)), (1, c(0.08, 0.16, 0.5))],
+            glow: c(0.3, 0.65, 1)))
+    }()
+
+    /// The standard title page over the planet and the ship: white alone in the BBC's two-colour picture.
+    private func drawTitle(_ p: Painter, _ g: CGRect, _ session: Session) {
+        let ink = session.phosphor.tint(0xF5F5F5)
+        let phosphor = bbcLinearColor(Float(ink >> 16 & 0xFF) / 255, Float(ink >> 8 & 0xFF) / 255, Float(ink & 0xFF) / 255)
+        let pad = session.padNames
+        let best = session.records.entries.prefix(3).map { TitlePage.Row(String($0.name.prefix(14)), String($0.score)) }
+        let page = TitlePage(
+            title: "STARSHIP COMMAND", titleRows: Array(repeating: BBCTitle.white, count: 8),
+            credit: "ACORNSOFT 1983   ·   2022 EDITION BY TOBYLOBSTER",
+            tagline: "DEFEND THE FRONTIERS OF SPACE",
+            prompt: pad.map { "PRESS \($0.confirm), SPACE OR F1 TO PLAY" } ?? "PRESS SPACE OR F1 TO PLAY",
+            rows: best + Array(repeating: .init("---", "0"), count: 3 - best.count),
+            hint: "\(pad.map { "\($0.back) OR " } ?? "")RETURN COMBAT PREPARATION   ·   F5 HIGH SCORES   ·   F6 KEY LIST")
+        PagePainter.draw(in: p.ctx, picture: g, flipped: true, hires: session.hiresMode, phosphor: session.hiresMode ? nil : phosphor) {
+            $0.draw(page, logo: Screen.logo, bright: session.renderTime.truncatingRemainder(dividingBy: 1) < 0.5,
+                    dim: TitleBackdrop.fade * 0.7)   // space is dark already
         }
     }
 
@@ -164,7 +195,7 @@ enum KeyStrip {
         else { gfx = "BBC Mode" }
 
         return [
-            KeySpec(fk: "F1", shortcut: "RET", title: f1Title, setting: f1State, isOn: f1Blue, isDimmed: false),
+            KeySpec(fk: "F1", shortcut: session.screen == .frontiersTitle && session.overlay == .none ? "SPC" : "RET", title: f1Title, setting: f1State, isOn: f1Blue, isDimmed: false),
             KeySpec(fk: "F2", shortcut: "P", title: "Pause", setting: session.paused ? "ON" : "OFF", isOn: session.paused, isDimmed: !inCombat),
             KeySpec(fk: "F3", shortcut: "", title: "Sound", setting: session.soundEnabled ? "ON" : "OFF", isOn: session.soundEnabled, isDimmed: false),
             KeySpec(fk: "F4", shortcut: "B/V", title: "Shields", setting: sim.shieldMode.rawValue, isOn: inCombat && sim.shieldsActive, isDimmed: !inCombat),

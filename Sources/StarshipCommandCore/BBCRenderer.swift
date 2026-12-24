@@ -172,16 +172,16 @@ public final class BBCRenderer {
                 setPixel(sx, sy, true)
             }
         }
-        drawRuleRow(0)
-        drawText("STARSHIP  COMMAND", col: 11, row: 2)
-        drawRuleRow(3)
-
-        let story = "The frontiers of space are frequently penetrated by hostile alien ships. These are tackled by battle starships, the command of which is given to deserving captains from the Star-Fleet."
-        _ = drawWrappedText(story, col: 3, startRow: 5, maxCols: 35)
-
-        drawText("To begin your first command,", col: 6, row: 11)
-        drawPress(session, "press", row: 12)
-        drawText("2022 Edition by TobyLobster (v2)", col: 4, row: 31)
+        // The first starship of the fleet, three times its size, clear of the stars behind it. The app adds the lettering.
+        let ship = ShipData.ship(forType: 0), size = 3, left = Self.width / 2 - 8 * size, top = 137 - 8 * size
+        func isShip(_ r: Int, _ c: Int) -> Bool { (0..<16).contains(r) && (0..<16).contains(c) && ship.bitmap[r][c] }
+        for y in -size..<17 * size {
+            for x in -size..<17 * size {
+                let r = Int((Double(y) / Double(size)).rounded(.down)), c = Int((Double(x) / Double(size)).rounded(.down))
+                let near = (-1...1).contains { dy in (-1...1).contains { dx in isShip(r + dy, c + dx) } }
+                if near { setPixel(left + x, top + y, isShip(r, c)) }
+            }
+        }
     }
 
     private func renderCombatPrep(_ session: Session) {
@@ -189,18 +189,21 @@ public final class BBCRenderer {
         drawText("**** COMBAT PREPARATION ****", col: 5, row: 2)
         drawRuleRow(3)
 
+        let story = "The frontiers of space are frequently penetrated by hostile alien ships. These are tackled by battle starships, the command of which is given to deserving captains from the Star-Fleet."
+        _ = drawWrappedText(story, col: 3, startRow: 5, maxCols: 35)
+
         let sim = session.sim
         let rows: [(Int, String, Bool)] = [
-            (6, "f0  View starship controls", false),
-            (8, "f1  View Star-Fleet records", false),
-            (10, "f2  Enable  the sound effects", session.soundEnabled),
-            (12, "f3  Disable the sound effects", !session.soundEnabled),
-            (14, "f4  Small   starship torpedoes", !sim.starshipLargeTorpedoes),
-            (16, "f5  Large   starship torpedoes", sim.starshipLargeTorpedoes),
-            (18, "f6  Small   enemy torpedoes", !sim.enemyLargeTorpedoes),
-            (20, "f7  Large   enemy torpedoes", sim.enemyLargeTorpedoes),
-            (22, "f8  Keyboard", session.controlMode == .keys),
-            (24, "f9  Joystick", session.controlMode == .joystick)
+            (13, "f0  View starship controls", false),
+            (14, "f1  View Star-Fleet records", false),
+            (16, "f2  Enable  the sound effects", session.soundEnabled),
+            (17, "f3  Disable the sound effects", !session.soundEnabled),
+            (19, "f4  Small   starship torpedoes", !sim.starshipLargeTorpedoes),
+            (20, "f5  Large   starship torpedoes", sim.starshipLargeTorpedoes),
+            (22, "f6  Small   enemy torpedoes", !sim.enemyLargeTorpedoes),
+            (23, "f7  Large   enemy torpedoes", sim.enemyLargeTorpedoes),
+            (25, "f8  Keyboard", session.controlMode == .keys),
+            (26, "f9  Joystick", session.controlMode == .joystick)
         ]
         for (r, text, marked) in rows {
             drawText(text, col: 6, row: r)
