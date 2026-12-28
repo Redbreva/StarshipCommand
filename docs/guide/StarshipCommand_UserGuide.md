@@ -1,6 +1,6 @@
 ---
 title: Starship Command
-subtitle: macOS Native Edition — Version 1.1
+subtitle: macOS Native Edition — Version 1.2
 cover: ../04_hires_combat.png
 cover_alt: Defending the frontier in the Hi-Res Tactical Bridge view
 palette: 172A4A 2E5D9F E3ECF7

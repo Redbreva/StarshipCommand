@@ -124,6 +124,8 @@ public final class Session {
 
     // Simulation accumulator
     private var simAccumulator = 0.0
+    /// Presses that act once, kept until the simulation next moves: it takes about 30 steps a second, so half of the frames have none.
+    private var waiting = GameControls()
     public var renderTime: Double = 0
 
     // Records & Name entry
@@ -232,8 +234,23 @@ public final class Session {
 
     // MARK: - Frame Step
 
+    private func keepPresses(_ c: GameControls) {
+        if c.launchPort || c.launchStarboard {
+            waiting.launchPort = c.launchPort
+            waiting.launchStarboard = c.launchStarboard
+        }
+        if c.shieldsOn || c.shieldsOff || c.shieldsAuto {
+            waiting.shieldsOn = c.shieldsOn
+            waiting.shieldsOff = c.shieldsOff
+            waiting.shieldsAuto = c.shieldsAuto
+        }
+        if let on = c.rotDamperOn { waiting.rotDamperOn = on }
+        if let on = c.velDamperOn { waiting.velDamperOn = on }
+    }
+
     public func step(_ controls: GameControls, dt: Double) {
         renderTime += dt
+        if screen != .playing { waiting = GameControls() }
 
         if overlay != .none {
             events.append(.engineStop)
@@ -261,6 +278,7 @@ public final class Session {
                 events.append(.engineStop)
                 return
             }
+            keepPresses(controls)
             simAccumulator += dt
             var steps = 0
             var didStep = false
@@ -273,20 +291,18 @@ public final class Session {
                 ci.rotate = controls.rotate
                 ci.thrust = controls.thrust
                 ci.fire = controls.fire
-                ci.launchPort = controls.launchPort
-                ci.launchStarboard = controls.launchStarboard
-                ci.shieldsOn = controls.shieldsOn
-                ci.shieldsOff = controls.shieldsOff
-                ci.shieldsAuto = controls.shieldsAuto
-                ci.rotDamperOn = controls.rotDamperOn
-                ci.velDamperOn = controls.velDamperOn
+                ci.launchPort = waiting.launchPort
+                ci.launchStarboard = waiting.launchStarboard
+                ci.shieldsOn = waiting.shieldsOn
+                ci.shieldsOff = waiting.shieldsOff
+                ci.shieldsAuto = waiting.shieldsAuto
+                ci.rotDamperOn = waiting.rotDamperOn
+                ci.velDamperOn = waiting.velDamperOn
+                waiting = GameControls()
 
                 sim.step(inputs: ci)
 
-                if let rd = controls.rotDamperOn {
-                    _ = rd
-                    savePrefs()
-                }
+                if ci.rotDamperOn != nil { savePrefs() }
 
                 for ev in sim.tickEvents {
                     switch ev {

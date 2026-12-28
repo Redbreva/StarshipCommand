@@ -19,15 +19,16 @@ export default {
     check('the down arrow brakes', (await is(8)) < v0, v0 + ' to ' + (await is(8)));
     await key('Space', ' ', true); await sleep(500);
     check('Space fires', (await is(11)) > 0); await key('Space', ' ', false);
-    // At 60 frames a second the game misses about half of these presses, as it does on the Mac, so each may need a few.
-    const until = async (code, k, done) => { for (let i = 0; i < 12 && !(await done()); i++) { await tap(code, k); await sleep(37); } return done(); };
-    check('B raises the shields', await until('KeyB', 'b', async () => (await is(10)) === 1));
-    check('V lowers them', await until('KeyV', 'v', async () => (await is(10)) === 0));
+    // One frame's press each, twenty times over, as the game moves only in about half of the frames.
+    const heard = await js(`(() => { const g = webGame.game; let n = 0; const tap = k => { g.game_key(k, 1, 0); webGame.step(1/60); g.game_key(k, 0, 0); webGame.step(1/60); webGame.step(1/60); };
+      for (let i = 0; i < 20; i++) { g.test_set(0, 0); for (let j = 0; j < i % 4; j++) webGame.step(1/60); tap(11); if (g.test_state(10) === 1) n++; tap(9); if (g.test_state(10) === 0) n++; } return n; })()`);
+    check('every quick press of B and V works', heard === 40, heard + ' of 40');
     // Turning and firing; if it is destroyed before it hits anything, another ship has a go.
     for (let ship = 0; ship < 10 && !(await is(0)); ship++) await js(`(() => { const g = webGame.game; if (!g.test_state(1)) g.test_set(0, 0); g.game_key(49, 1, 32); g.game_key(124, 1, 0); for (let i = 0; i < 36000 && !g.test_state(0) && g.test_state(1); i++) webGame.step(1/60); g.game_key(49, 0, 0); g.game_key(124, 0, 0); })()`);
     check('firing scores points', (await is(0)) > 0, JSON.stringify(await state()));
     await js(this.steady);
-    check('F launches the capsule', await until('KeyF', 'f', async () => (await is(15)) === 1));
+    await tap('KeyF', 'f'); await sleep(100);
+    check('F launches the capsule', (await is(15)) === 1);
     await js('for (let i = 0; i < 20000 && !webGame.game.test_state(13); i++) webGame.step(1/60)');
     check('the escape capsule leads to the report', (await is(13)) === 1);
     await js('window.testHold = true'); await shoot('report'); await js('window.testHold = false');
