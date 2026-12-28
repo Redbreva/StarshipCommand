@@ -629,7 +629,7 @@ public final class BBCRenderer {
     }
 
     private func drawScannerStatic(sim: StarshipSim, frameSeed: Int) {
-        var s = UInt32(truncatingIfNeeded: (Int(sim.rng.rnd1) << 8) ^ Int(sim.rng.rnd2) ^ (frameSeed * 0x9E37))
+        var s = UInt32(truncatingIfNeeded: (Int(sim.rng.rnd1) << 8) ^ Int(sim.rng.rnd2) ^ (frameSeed &* 0x9E37))   // the web's Int is 32 bits
         for y in 1..<64 {
             for x in 256..<319 {
                 s = s &* 1664525 &+ 1013904223

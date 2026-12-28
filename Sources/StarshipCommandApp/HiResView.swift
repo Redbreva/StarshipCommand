@@ -516,7 +516,7 @@ enum HiResView {
         p.rectStroke(lrs, 1.5 * s, Painter.color(65, 110, 175), radius: 8 * s)
 
         if sim.scannerFailureDuration > 0 {
-            var seed = UInt32(truncatingIfNeeded: Int(sim.rng.rnd1) * 257 + Int(session.renderTime * 60) * 1973)
+            var seed = UInt32(truncatingIfNeeded: Int(sim.rng.rnd1) * 257 &+ Int(session.renderTime * 60) &* 1973)
             for _ in 0..<240 {
                 seed = seed &* 1664525 &+ 1013904223
                 let rx = lrs.minX + 8 * s + CGFloat((seed >> 16) % 210) * s

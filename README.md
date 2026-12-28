@@ -1,6 +1,9 @@
-# Starship Command (macOS Native Edition) — v1.1
+# Starship Command (for macOS and the web) — v1.1
 
-A standalone, native macOS recreation of **Starship Command 2022 Edition** — Toby Nelson's (`TobyLobster`) modernized 6502 overhaul of Peter Irvin's 1983 Acornsoft BBC Micro classic — built in pure Swift with **AppKit**, **AVFoundation**, **GameController**, and **CoreHaptics** with zero external dependencies.
+A standalone recreation of **Starship Command 2022 Edition** — Toby Nelson's (`TobyLobster`) modernized 6502 overhaul of Peter Irvin's 1983 Acornsoft BBC Micro classic — written in Swift. There are two versions, made from the same source:
+
+- **macOS:** a native Mac app, ready to [download](https://github.com/Redbreva/StarshipCommand/releases/latest). It is built with **AppKit**, **AVFoundation**, **GameController**, and **CoreHaptics**, with no third-party code.
+- **Web:** the same game in a browser, on a Mac, Windows or Linux computer. You build it yourself: see [Web/README.md](Web/README.md).
 
 Defend the frontiers of space in a battle starship against waves of eight enemy raiders and cloakable cruisers. Manage your energy core across thrust, rotation, torpedoes, and shields; toggle between **Long-Range Scanners** and **4× Shields** (or engage **Auto-Changeover**); eject in an escape capsule before destruction; and earn promotion (or a posthumous monument) from Star-Fleet's 2022 awards board.
 
@@ -88,6 +91,10 @@ open ~/Developer/Builds/StarshipCommand/Starship\ Command.app
 
 Everything builds outside iCloud Drive in `~/Developer/Builds/StarshipCommand/` (set `STARSHIP_COMMAND_BUILD_DIR` to override). `./package_release.sh 1.1` builds the `.dmg`, `.zip`, and `SHA256SUMS` in `dist/`. `StarshipCommandApp --snapshot <dir>` renders the gallery PNGs, and `StarshipCommandApp --trace` prints a deterministic combat + debrief trace.
 
+### The web version
+
+`Web` builds the same game for a web browser, from the same source: see [Web/README.md](Web/README.md). It is not part of the Mac download, and the Mac app doesn't need it.
+
 ## Project Structure
 
 | Path | What |
@@ -98,6 +105,7 @@ Everything builds outside iCloud Drive in `~/Developer/Builds/StarshipCommand/` 
 | `Sources/StarshipCommandApp/Resources/` | The rendered starships, attackers and planet maps |
 | `Blender/` | `Starships.blend`: the eleven starships, the six attackers and the title's planet, ready to edit |
 | `tools/ship_art/` | The scripts that built those models; `render.sh` renders the game's pictures from the Blender file |
+| `Web/` | The web version |
 | `assets/` | App icon (`AppIcon.png`) |
 | `docs/` | 1024-px gallery screenshots and `guide/` (`StarshipCommand_UserGuide.md`, `build_guide.py`) |
 | `run_tests.sh`, `bundle_app.sh`, `package_release.sh` | Test runner, `.app` bundler, and release packager |
